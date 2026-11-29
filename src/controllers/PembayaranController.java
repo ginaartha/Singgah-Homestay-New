@@ -27,7 +27,7 @@ public class PembayaranController {
     @FXML private TextField senderNameField;
     @FXML private Button lanjutBtn;
 
-    private String selectedMethod = null;
+    private String selectedMethod = null; // "TUNAI" atau "NONTUNAI"
     private boolean stepTwoShown = false;
 
     private static final String SELECTED_STYLE =
@@ -37,6 +37,7 @@ public class PembayaranController {
 
     @FXML
     public void initialize() {
+        // Proteksi: wajib login terlebih dahulu
         if (!UserSession.isLoggedIn()) {
             Platform.runLater(() -> {
                 Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -146,30 +147,24 @@ public class PembayaranController {
         LocalDate checkOut = UserSession.getBookingCheckOut() != null ? UserSession.getBookingCheckOut() : checkIn.plusDays(1);
         long nights = UserSession.getBookingNights() > 0 ? UserSession.getBookingNights() : 1;
         long total = UserSession.getBookingTotalAmount() > 0 ? UserSession.getBookingTotalAmount() : 250000;
-        String guests = UserSession.getBookingGuests() != null ? UserSession.getBookingGuests() : "1 orang";
+        String roomInfo = UserSession.getBookingGuests() != null ? UserSession.getBookingGuests() : "Kamar Deluxe • 1 kamar";
 
         String orderCode = "SGH-" + (100000 + (int) (Math.random() * 900000));
         String statusText = "TUNAI".equals(selectedMethod) ? "Bayar di Tempat" : "Terkonfirmasi";
         String paymentNote = "TUNAI".equals(selectedMethod) ? "Tunai • " + nights + " malam" : "Lunas • " + nights + " malam";
-
-        String guestUsername = UserSession.getUsername() != null ? UserSession.getUsername() : "tamu";
-        String guestFullName = UserSession.getFullName() != null ? UserSession.getFullName() : "";
 
         UserSession.ReservationRecord record = new UserSession.ReservationRecord(
             orderCode,
             statusText,
             UserSession.getSelectedVillaName() != null ? UserSession.getSelectedVillaName() : "Dhyana Villa",
             UserSession.getSelectedVillaAddress() != null ? UserSession.getSelectedVillaAddress() : "Bali",
-            "Kamar Deluxe  •  " + guests + "  •  1 kamar",
+            roomInfo,
             checkIn.format(fmt),
             checkOut.format(fmt),
             nights + " malam",
             "Rp " + String.format("%,d", total).replace(',', '.'),
             paymentNote,
-            UserSession.getSelectedVillaImage() != null ? UserSession.getSelectedVillaImage() : "/images/DhyanaVilla.png",
-            guestUsername,
-            guestFullName,
-            true
+            UserSession.getSelectedVillaImage() != null ? UserSession.getSelectedVillaImage() : "/../images/DhyanaVilla.png"
         );
 
         UserSession.addReservation(record);

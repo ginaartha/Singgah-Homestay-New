@@ -62,7 +62,7 @@ public class ReservasiSayaController {
     }
 
     private Image loadVillaImage(String path) {
-        String target = (path != null && !path.isEmpty()) ? path : "/images/DhyanaVilla.png";
+        String target = (path != null && !path.isEmpty()) ? path : "/../images/DhyanaVilla.png";
         try {
             if (target.startsWith("file:") || target.startsWith("http:") || target.startsWith("https:")) {
                 return new Image(target);

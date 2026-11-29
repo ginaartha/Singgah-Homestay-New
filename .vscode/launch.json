@@ -5,6 +5,13 @@
             "type": "java",
             "name": "App",
             "request": "launch",
+            "mainClass": "App",
+            "projectName": "Singgah-Homestay-New_b9e87363"
+        },
+        {
+            "type": "java",
+            "name": "App",
+            "request": "launch",
             "mainClass": "app.App",
             "vmArgs": "--module-path \"C:\\Java\\javafx-sdk-27.0.1\\lib\" --add-modules javafx.controls,javafx.fxml --enable-native-access=javafx.graphics"
         }

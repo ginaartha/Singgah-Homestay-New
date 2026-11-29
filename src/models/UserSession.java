@@ -91,11 +91,19 @@ public class UserSession {
         }
     }
 
-    private static final List<VillaData> allVillas = new ArrayList<>(List.of(
-        new VillaData("Dhyana Villa", "Klungkung, Bali", "Klungkung", "Jl. Menuju Hatimu, No. 01, Kec. Klungkung, Kab. Klungkung, Bali", 2, "2 tamu • Kamar mandi dalam • Wi-Fi", 250000, "Rp 250.000,00/malam", ""),
-        new VillaData("Inten Villa", "Tabanan, Bali", "Tabanan", "Jl. Tanah Lot No. 12, Kec. Kediri, Kab. Tabanan, Bali", 3, "3 tamu • Kamar mandi dalam • Wi-Fi", 250000, "Rp 250.000,00/malam", ""),
-        new VillaData("Gina Villa", "Gianyar, Bali", "Gianyar", "Jl. Raya Ubud No. 88, Kec. Ubud, Kab. Gianyar, Bali", 4, "4 tamu • Kamar mandi dalam • Wi-Fi", 250000, "Rp 250.000,00/malam", "")
-    ));
+    private static final List<VillaData> allVillas = new ArrayList<>();
+
+    static {
+        allVillas.add(new VillaData("Dhyana Villa", "Klungkung, Bali", "Klungkung",
+            "Jl. Menuju Hatimu, No. 01, Kec. Klungkung, Kab. Klungkung, Bali", 2,
+            "2 tamu • Kamar mandi dalam • Wi-Fi", 250000, "Rp 250.000,00/malam", ""));
+        allVillas.add(new VillaData("Inten Villa", "Tabanan, Bali", "Tabanan",
+            "Jl. Tanah Lot No. 12, Kec. Kediri, Kab. Tabanan, Bali", 3,
+            "3 tamu • Kamar mandi dalam • Wi-Fi", 250000, "Rp 250.000,00/malam", ""));
+        allVillas.add(new VillaData("Gina Villa", "Gianyar, Bali", "Gianyar",
+            "Jl. Raya Ubud No. 88, Kec. Ubud, Kab. Gianyar, Bali", 4,
+            "4 tamu • Kamar mandi dalam • Wi-Fi", 250000, "Rp 250.000,00/malam", ""));
+    }
 
     public static List<VillaData> getAllVillas() {
         return allVillas;
@@ -131,13 +139,13 @@ public class UserSession {
                                  String roomSummary, String checkInText, String checkOutText,
                                  String durationText, String totalPriceText, String paymentNote, String imagePath) {
             this(orderCode, status, villaName, location, roomSummary, checkInText, checkOutText,
-                 durationText, totalPriceText, paymentNote, imagePath, "", "", true);
+                 durationText, totalPriceText, paymentNote, imagePath, !"Bayar di Tempat".equalsIgnoreCase(status));
         }
 
         public ReservationRecord(String orderCode, String status, String villaName, String location,
                                  String roomSummary, String checkInText, String checkOutText,
-                                 String durationText, String totalPriceText, String paymentNote, String imagePath,
-                                 String guestUsername, String guestFullName, boolean isPaid) {
+                                 String durationText, String totalPriceText, String paymentNote,
+                                 String imagePath, boolean isPaid) {
             this.orderCode = orderCode;
             this.status = status;
             this.villaName = villaName;
