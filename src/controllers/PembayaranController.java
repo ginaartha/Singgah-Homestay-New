@@ -3,8 +3,6 @@ package controllers;
 import app.App;
 import java.io.IOException;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -37,7 +35,6 @@ public class PembayaranController {
 
     @FXML
     public void initialize() {
-        // Proteksi: wajib login terlebih dahulu
         if (!UserSession.isLoggedIn()) {
             Platform.runLater(() -> {
                 Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -104,34 +101,51 @@ public class PembayaranController {
 
             if ("TUNAI".equals(selectedMethod)) {
                 detailTitleLabel.setText("Pembayaran Tunai di Lokasi");
-                detailBodyLabel.setText("Silakan lakukan pembayaran tunai langsung kepada pemilik villa saat proses check-in tiba.");
+                detailBodyLabel.setText("Silakan lakukan pembayaran tunai langsung kepada Host saat check-in. Status pembayaran akan diperbarui oleh Host setelah uang diterima.");
                 senderNameField.setVisible(false);
                 senderNameField.setManaged(false);
-                lanjutBtn.setText("Konfirmasi Pesanan");
+                lanjutBtn.setText("Buat Pesanan");
             } else {
+                UserSession.HostBankInfo bank = UserSession.getBankInfoByHomestayId(UserSession.getSelectedVillaId());
+                String bankText = (bank != null)
+                    ? "Bank " + bank.bankName + "  •  " + bank.bankAccount + "\na.n. " + bank.holderName
+                    : "Rekening Host belum tersedia";
+
                 detailTitleLabel.setText("Transfer ke Rekening Pemilik Villa");
                 detailBodyLabel.setText(
-                    "Bank BCA  •  1234-567-890\n" +
-                    "a.n. Pemilik " + (UserSession.getSelectedVillaName() != null ? UserSession.getSelectedVillaName() : "Villa Singgah") + "\n" +
-                    "Harap transfer sesuai nominal total di atas."
+                    bankText + "\n" +
+                    "Harap transfer sesuai nominal total di atas. Status akan berubah menjadi 'Sudah Dibayar' setelah diverifikasi oleh Host."
                 );
                 senderNameField.setVisible(true);
                 senderNameField.setManaged(true);
-                lanjutBtn.setText("Sudah Transfer");
+                lanjutBtn.setText("Ajukan Konfirmasi Transfer");
             }
             return;
         }
 
-        saveReservationToSession();
+        LocalDate checkIn = UserSession.getBookingCheckIn() != null ? UserSession.getBookingCheckIn() : LocalDate.now().plusDays(1);
+        LocalDate checkOut = UserSession.getBookingCheckOut() != null ? UserSession.getBookingCheckOut() : checkIn.plusDays(1);
+        long nights = UserSession.getBookingNights() > 0 ? UserSession.getBookingNights() : 1;
+        long total = UserSession.getBookingTotalAmount() > 0 ? UserSession.getBookingTotalAmount() : 250000;
+        String sender = (senderNameField != null) ? senderNameField.getText().trim() : "";
+
+        boolean saved = UserSession.createReservationWithPayment(
+            UserSession.getSelectedVillaId(), checkIn, checkOut, nights, total, selectedMethod, sender
+        );
+
+        if (!saved) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Gagal Menyimpan");
+            alert.setHeaderText(null);
+            alert.setContentText("Terjadi kesalahan saat menyimpan reservasi ke database.");
+            alert.showAndWait();
+            return;
+        }
 
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Reservasi Berhasil");
+        alert.setTitle("Reservasi Dibuat");
         alert.setHeaderText(null);
-        if ("TUNAI".equals(selectedMethod)) {
-            alert.setContentText("Pesanan berhasil dibuat! Silakan bayar tunai saat check-in.");
-        } else {
-            alert.setContentText("Konfirmasi transfer diterima! Pesananmu telah masuk ke Reservasi Saya.");
-        }
+        alert.setContentText("Pesanan berhasil dibuat dengan status 'BELUM DIBAYAR'. Host akan memverifikasi pembayaran Anda secara manual.");
         alert.showAndWait();
 
         try {
@@ -139,35 +153,6 @@ public class PembayaranController {
         } catch (IOException e) {
             e.printStackTrace();
         }
-    }
-
-    private void saveReservationToSession() {
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.of("id", "ID"));
-        LocalDate checkIn = UserSession.getBookingCheckIn() != null ? UserSession.getBookingCheckIn() : LocalDate.now().plusDays(1);
-        LocalDate checkOut = UserSession.getBookingCheckOut() != null ? UserSession.getBookingCheckOut() : checkIn.plusDays(1);
-        long nights = UserSession.getBookingNights() > 0 ? UserSession.getBookingNights() : 1;
-        long total = UserSession.getBookingTotalAmount() > 0 ? UserSession.getBookingTotalAmount() : 250000;
-        String roomInfo = UserSession.getBookingGuests() != null ? UserSession.getBookingGuests() : "Kamar Deluxe • 1 kamar";
-
-        String orderCode = "SGH-" + (100000 + (int) (Math.random() * 900000));
-        String statusText = "TUNAI".equals(selectedMethod) ? "Bayar di Tempat" : "Terkonfirmasi";
-        String paymentNote = "TUNAI".equals(selectedMethod) ? "Tunai • " + nights + " malam" : "Lunas • " + nights + " malam";
-
-        UserSession.ReservationRecord record = new UserSession.ReservationRecord(
-            orderCode,
-            statusText,
-            UserSession.getSelectedVillaName() != null ? UserSession.getSelectedVillaName() : "Dhyana Villa",
-            UserSession.getSelectedVillaAddress() != null ? UserSession.getSelectedVillaAddress() : "Bali",
-            roomInfo,
-            checkIn.format(fmt),
-            checkOut.format(fmt),
-            nights + " malam",
-            "Rp " + String.format("%,d", total).replace(',', '.'),
-            paymentNote,
-            UserSession.getSelectedVillaImage() != null ? UserSession.getSelectedVillaImage() : "/../images/DhyanaVilla.png"
-        );
-
-        UserSession.addReservation(record);
     }
 
     @FXML

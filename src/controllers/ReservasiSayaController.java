@@ -1,7 +1,8 @@
 package controllers;
-import java.io.IOException;
 
 import app.App;
+import java.io.IOException;
+import java.util.List;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -49,20 +50,21 @@ public class ReservasiSayaController {
             profileButton.setManaged(true);
         }
 
-        if (UserSession.getUserReservations().isEmpty()) {
+        List<UserSession.ReservationRecord> myReservations = UserSession.getCurrentGuestReservations();
+        if (myReservations.isEmpty()) {
             Label emptyLabel = new Label("Belum ada reservasi yang dibuat. Yuk cari kamar homestay impianmu!");
             emptyLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
             reservationsContainer.getChildren().add(emptyLabel);
             return;
         }
 
-        for (int i = UserSession.getUserReservations().size() - 1; i >= 0; i--) {
-            reservationsContainer.getChildren().add(0, createReservationCard(UserSession.getUserReservations().get(i)));
+        for (UserSession.ReservationRecord rec : myReservations) {
+            reservationsContainer.getChildren().add(createReservationCard(rec));
         }
     }
 
     private Image loadVillaImage(String path) {
-        String target = (path != null && !path.isEmpty()) ? path : "/../images/DhyanaVilla.png";
+        String target = (path != null && !path.isEmpty()) ? path : "/images/DhyanaVilla.png";
         try {
             if (target.startsWith("file:") || target.startsWith("http:") || target.startsWith("https:")) {
                 return new Image(target);
@@ -79,7 +81,7 @@ public class ReservasiSayaController {
         card.setStyle("-fx-background-color: white; -fx-background-radius: 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 14, 0.1, 0, 4);");
         card.setPadding(new Insets(20.0, 28.0, 24.0, 28.0));
 
-        HBox header = new HBox();
+        HBox header = new HBox(10.0);
         header.setAlignment(Pos.CENTER_LEFT);
 
         HBox orderIdBox = new HBox(4.0);
@@ -92,10 +94,19 @@ public class ReservasiSayaController {
         Region headerSpacer = new Region();
         HBox.setHgrow(headerSpacer, Priority.ALWAYS);
 
-        Label statusBadge = new Label(rec.status);
+        // Badge Status Pembayaran (Sudah Dibayar / Belum Dibayar)
+        Label paymentBadge = new Label(rec.isPaid ? "Status Bayar: Sudah Dibayar" : "Status Bayar: Belum Dibayar");
+        if (rec.isPaid) {
+            paymentBadge.setStyle("-fx-background-color: #DFF3E3; -fx-text-fill: #1B5E20; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 14 5 14;");
+        } else {
+            paymentBadge.setStyle("-fx-background-color: #FDECEA; -fx-text-fill: #B84A27; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 14 5 14;");
+        }
+
+        // Badge Progres Reservasi
+        Label statusBadge = new Label("Reservasi: " + rec.status);
         statusBadge.setStyle("-fx-background-color: #E8EDE8; -fx-text-fill: #245228; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 14 5 14;");
 
-        header.getChildren().addAll(orderIdBox, headerSpacer, statusBadge);
+        header.getChildren().addAll(orderIdBox, headerSpacer, paymentBadge, statusBadge);
 
         HBox body = new HBox(22.0);
         body.setAlignment(Pos.CENTER_LEFT);

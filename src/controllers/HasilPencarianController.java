@@ -1,9 +1,9 @@
 package controllers;
+
+import app.App;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
-import app.App;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -53,7 +53,7 @@ public class HasilPencarianController {
         if (guests != null && !guests.isEmpty()) parts.add("Minimal Tamu: " + guests);
 
         if (parts.isEmpty()) {
-            filterSummaryLabel.setText("Menampilkan semua villa yang tersedia di Bali");
+            filterSummaryLabel.setText("Menampilkan semua villa terverifikasi yang tersedia di Bali");
         } else {
             filterSummaryLabel.setText("Filter aktif — " + String.join("  •  ", parts));
         }
@@ -65,7 +65,7 @@ public class HasilPencarianController {
         int requiredGuests = parseGuestCount(selectedGuests);
         int matchCount = 0;
 
-        for (UserSession.VillaData villa : UserSession.getAllVillas()) {
+        for (UserSession.VillaData villa : UserSession.getApprovedVillas()) {
             boolean matchesLocation = (selectedLoc == null || selectedLoc.isEmpty() || villa.regency.equalsIgnoreCase(selectedLoc));
             boolean matchesGuests = (requiredGuests == 0 || villa.maxGuests >= requiredGuests);
 
@@ -93,7 +93,7 @@ public class HasilPencarianController {
     }
 
     private Image loadVillaImage(String path) {
-        String target = (path != null && !path.isEmpty()) ? path : "/../images/DhyanaVilla.png";
+        String target = (path != null && !path.isEmpty()) ? path : "/images/DhyanaVilla.png";
         try {
             if (target.startsWith("file:") || target.startsWith("http:") || target.startsWith("https:")) {
                 return new Image(target);
@@ -150,7 +150,7 @@ public class HasilPencarianController {
         Button bookingBtn = new Button("Booking");
         bookingBtn.setStyle("-fx-background-color: #245228; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 6 16 6 16; -fx-cursor: hand;");
         bookingBtn.setOnAction(e -> {
-            UserSession.setSelectedVilla(villa.name, villa.fullAddress, villa.facilities, villa.pricePerNight, villa.imagePath);
+            UserSession.setSelectedVilla(villa.id, villa.name, villa.fullAddress, villa.facilities, villa.pricePerNight, villa.imagePath);
             try {
                 App.setRoot("DetailVilla");
             } catch (IOException ex) {
@@ -223,6 +223,8 @@ public class HasilPencarianController {
         try {
             if ("HOST".equalsIgnoreCase(UserSession.getRole())) {
                 App.setRoot("HostProfilPage");
+            } else if ("ADMIN".equalsIgnoreCase(UserSession.getRole())) {
+                App.setRoot("AdminProfilPage");
             } else {
                 App.setRoot("TamuProfilPage");
             }

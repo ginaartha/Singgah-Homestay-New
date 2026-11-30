@@ -51,7 +51,7 @@ public class HostDashboardController {
     @FXML private Button saveVillaBtn;
     @FXML private FlowPane hostVillasContainer;
 
-    private int editingVillaIndex = -1;
+    private int editingVillaId = -1;
     private String selectedImagePath = "";
 
     @FXML
@@ -80,7 +80,7 @@ public class HostDashboardController {
 
         refreshVillas();
         if (statTotalBookingLabel != null) {
-            statTotalBookingLabel.setText(String.valueOf(UserSession.getPaidReservations().size()));
+            statTotalBookingLabel.setText(String.valueOf(UserSession.getReservationsForCurrentHost().size()));
         }
     }
 
@@ -126,7 +126,7 @@ public class HostDashboardController {
     @FXML
     private void handleClearImage() {
         selectedImagePath = "";
-        selectedImageLabel.setText("Belum ada foto dipilih (tampil polosan)");
+        selectedImageLabel.setText("Belum ada foto dipilih (tampil default)");
         clearImageBtn.setVisible(false);
         clearImageBtn.setManaged(false);
     }
@@ -140,9 +140,9 @@ public class HostDashboardController {
             return;
         }
 
-        editingVillaIndex = -1;
-        formTitleLabel.setText("Tambah Listing Homestay Baru");
-        saveVillaBtn.setText("Simpan Listing");
+        editingVillaId = -1;
+        formTitleLabel.setText("Ajukan Listing Homestay Baru (Verifikasi Admin)");
+        saveVillaBtn.setText("Kirim ke Admin");
 
         villaNameField.clear();
         regencyComboBox.setValue(null);
@@ -156,8 +156,8 @@ public class HostDashboardController {
         villaFormCard.setManaged(true);
     }
 
-    private void openEditForm(int index, UserSession.VillaData v) {
-        editingVillaIndex = index;
+    private void openEditForm(UserSession.VillaData v) {
+        editingVillaId = v.id;
         formTitleLabel.setText("Edit Kamar & Detail — " + v.name);
         saveVillaBtn.setText("Simpan Perubahan");
 
@@ -193,7 +193,7 @@ public class HostDashboardController {
 
     @FXML
     private void handleCloseForm() {
-        editingVillaIndex = -1;
+        editingVillaId = -1;
         handleClearImage();
         villaFormCard.setVisible(false);
         villaFormCard.setManaged(false);
@@ -201,7 +201,7 @@ public class HostDashboardController {
 
     @FXML
     private void handleSaveVilla() {
-        if (editingVillaIndex < 0 && !UserSession.hasHostBankDetails()) {
+        if (editingVillaId < 0 && !UserSession.hasHostBankDetails()) {
             showAlert(Alert.AlertType.WARNING, "Rekening Bank Wajib Diisi",
                 "Harap simpan Nama Bank dan Nomor Rekening di Profil Host sebelum menambah listing baru.");
             handleProfileClick();
@@ -231,42 +231,28 @@ public class HostDashboardController {
         }
 
         String formattedFacilities = maxGuests + " tamu • " + (facilities.isEmpty() ? "Kamar mandi dalam • Wi-Fi" : facilities);
-        String formattedPrice = "Rp " + String.format("%,d,00", price).replace(',', '.') + "/malam";
 
-        UserSession.VillaData villaData = new UserSession.VillaData(
-            name,
-            regency + ", Bali",
-            regency,
-            address,
-            maxGuests,
-            formattedFacilities,
-            price,
-            formattedPrice,
-            selectedImagePath
-        );
-
-        if (editingVillaIndex >= 0) {
-            UserSession.updateVilla(editingVillaIndex, villaData);
+        if (editingVillaId > 0) {
+            UserSession.updateVillaById(editingVillaId, name, regency, address, maxGuests, formattedFacilities, price, selectedImagePath);
             handleCloseForm();
             refreshVillas();
             showAlert(Alert.AlertType.INFORMATION, "Kamar Diperbarui", "Perubahan pada " + name + " berhasil disimpan!");
         } else {
-            UserSession.addVilla(villaData);
+            UserSession.addVilla(name, regency, address, maxGuests, formattedFacilities, price, selectedImagePath);
             handleCloseForm();
             refreshVillas();
-            showAlert(Alert.AlertType.INFORMATION, "Listing Ditambahkan", name + " berhasil ditambahkan ke daftar homestay!");
+            showAlert(Alert.AlertType.INFORMATION, "Menunggu Verifikasi Admin",
+                name + " telah dikirim ke Admin. Homestay akan otomatis tampil di daftar Anda dan halaman Tamu setelah disetujui Admin.");
         }
     }
 
     private Image loadVillaImage(String path) {
-        if (path == null || path.isEmpty()) {
-            return null;
-        }
+        String target = (path != null && !path.isEmpty()) ? path : "/images/DhyanaVilla.png";
         try {
-            if (path.startsWith("file:") || path.startsWith("http:") || path.startsWith("https:")) {
-                return new Image(path);
+            if (target.startsWith("file:") || target.startsWith("http:") || target.startsWith("https:")) {
+                return new Image(target);
             }
-            var stream = getClass().getResourceAsStream(path);
+            var stream = getClass().getResourceAsStream(target);
             return stream != null ? new Image(stream) : null;
         } catch (Exception e) {
             return null;
@@ -275,16 +261,24 @@ public class HostDashboardController {
 
     private void refreshVillas() {
         hostVillasContainer.getChildren().clear();
-        List<UserSession.VillaData> villas = UserSession.getAllVillas();
-        villaSectionTitle.setText("Kelola Homestay & Daftar Kamar (" + villas.size() + ")");
+        List<UserSession.VillaData> villas = UserSession.getApprovedVillasByCurrentHost();
+        int pendingCount = UserSession.getPendingCountByCurrentHost();
+
+        villaSectionTitle.setText("Homestay Aktif & Terverifikasi (" + villas.size() + ")  •  Menunggu Verifikasi Admin: " + pendingCount);
         if (statTotalVillaLabel != null) {
             statTotalVillaLabel.setText(String.valueOf(villas.size()));
         }
 
-        for (int i = 0; i < villas.size(); i++) {
-            final int idx = i;
-            final UserSession.VillaData v = villas.get(i);
+        if (villas.isEmpty()) {
+            Label infoEmpty = new Label(pendingCount > 0
+                ? "Anda memiliki " + pendingCount + " pengajuan homestay yang sedang menunggu persetujuan Admin."
+                : "Belum ada homestay aktif. Klik '+ Tambah Listing' untuk mengajukan homestay baru.");
+            infoEmpty.setStyle("-fx-text-fill: rgba(255,255,255,0.88); -fx-font-size: 13px;");
+            hostVillasContainer.getChildren().add(infoEmpty);
+            return;
+        }
 
+        for (final UserSession.VillaData v : villas) {
             VBox card = new VBox();
             card.setPrefWidth(300.0);
             card.setStyle("-fx-background-color: white; -fx-background-radius: 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 12, 0.1, 0, 3);");
@@ -327,7 +321,7 @@ public class HostDashboardController {
 
             Button editBtn = new Button("Edit Kamar");
             editBtn.setStyle("-fx-background-color: #245228; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 6 14 6 14; -fx-cursor: hand;");
-            editBtn.setOnAction(e -> openEditForm(idx, v));
+            editBtn.setOnAction(e -> openEditForm(v));
 
             bottomRow.getChildren().addAll(priceLbl, spacer, editBtn);
             body.getChildren().addAll(areaLbl, nameLbl, facLbl, bottomRow);

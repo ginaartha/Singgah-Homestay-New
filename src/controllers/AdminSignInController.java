@@ -1,7 +1,7 @@
 package controllers;
-import java.io.IOException;
 
 import app.App;
+import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.PasswordField;
@@ -24,9 +24,8 @@ public class AdminSignInController {
         }
 
         if (UserSession.authenticateWithRole(identifier, password, "ADMIN")) {
-            showAlert(Alert.AlertType.INFORMATION, "Login Admin Berhasil", "Selamat datang, " + UserSession.getFullName() + "!");
             try {
-                App.setRoot("LandingPage");
+                App.setRoot("AdminDashboard");
             } catch (IOException e) {
                 e.printStackTrace();
             }

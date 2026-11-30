@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="760.0" prefWidth="1120.0" style="-fx-background-color: #265229;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.AdminDashboardController">
+
+    <!-- Top Navbar -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #163819; -fx-border-color: rgba(255,255,255,0.25); -fx-border-width: 0 0 1 0;">
+            <padding>
+                <Insets bottom="16.0" left="48.0" right="48.0" top="16.0" />
+            </padding>
+
+            <ImageView fitHeight="45.0" fitWidth="45.0" onMouseClicked="#handleDashboardNav" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                <image>
+                    <Image url="@../images/singgahlogo.png" />
+                </image>
+            </ImageView>
+
+            <Label onMouseClicked="#handleDashboardNav" style="-fx-text-fill: #E8A838; -fx-font-size: 22px; -fx-font-weight: bold; -fx-font-family: Georgia; -fx-cursor: hand;" text="Singgah" />
+
+            <Region HBox.hgrow="ALWAYS" />
+
+            <!-- Profile Button -->
+            <Button onAction="#handleProfileClick" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: white; -fx-background-radius: 50; -fx-cursor: hand; -fx-padding: 0;">
+                <graphic>
+                    <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                            <Image url="@../images/ProfileIcon.png" />
+                        </image>
+                    </ImageView>
+                </graphic>
+            </Button>
+        </HBox>
+    </top>
+
+    <!-- Left Sidebar (Hanya Dashboard & Verifikasi Homestay) -->
+    <left>
+        <VBox prefWidth="245.0" spacing="12.0" style="-fx-background-color: #163819; -fx-border-color: rgba(255,255,255,0.25); -fx-border-width: 0 1 0 0;">
+            <padding>
+                <Insets bottom="28.0" left="20.0" right="20.0" top="28.0" />
+            </padding>
+
+            <Button alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#handleDashboardNav" style="-fx-background-color: #F2A007; -fx-text-fill: #163819; -fx-font-weight: bold; -fx-font-size: 15px; -fx-background-radius: 12; -fx-padding: 12 18 12 18; -fx-cursor: hand;" text="Dashboard" />
+
+            <Button alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#handleGoToVerifikasi" style="-fx-background-color: transparent; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 15px; -fx-background-radius: 12; -fx-padding: 12 18 12 18; -fx-cursor: hand;" text="Verifikasi Homestay" />
+        </VBox>
+    </left>
+
+    <!-- Center Content -->
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background: #265229; -fx-background-color: #265229;">
+            <VBox spacing="26.0">
+                <padding>
+                    <Insets bottom="44.0" left="36.0" right="36.0" top="32.0" />
+                </padding>
+
+                <!-- 3 Stat Cards -->
+                <HBox spacing="22.0">
+                    <VBox alignment="CENTER" prefHeight="135.0" spacing="8.0" style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 12, 0.1, 0, 3);" HBox.hgrow="ALWAYS">
+                        <Label style="-fx-text-fill: #333333; -fx-font-size: 14px;" text="Total Pengguna" />
+                        <Label fx:id="totalUsersLabel" style="-fx-text-fill: #111111; -fx-font-size: 32px; -fx-font-weight: bold;" text="0" />
+                    </VBox>
+
+                    <VBox alignment="CENTER" prefHeight="135.0" spacing="8.0" style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 12, 0.1, 0, 3);" HBox.hgrow="ALWAYS">
+                        <Label style="-fx-text-fill: #333333; -fx-font-size: 14px;" text="Homestay Aktif" />
+                        <Label fx:id="activeHomestayLabel" style="-fx-text-fill: #111111; -fx-font-size: 32px; -fx-font-weight: bold;" text="0" />
+                    </VBox>
+
+                    <VBox alignment="CENTER" onMouseClicked="#handleGoToVerifikasi" prefHeight="135.0" spacing="8.0" style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 12, 0.1, 0, 3); -fx-cursor: hand;" HBox.hgrow="ALWAYS">
+                        <Label style="-fx-text-fill: #333333; -fx-font-size: 14px;" text="Homestay Menunggu Verifikasi" />
+                        <Label fx:id="pendingHomestayLabel" style="-fx-text-fill: #B84A27; -fx-font-size: 32px; -fx-font-weight: bold;" text="0" />
+                    </VBox>
+                </HBox>
+
+                <!-- Homestay per Kabupaten/Kota -->
+                <VBox maxWidth="560.0" spacing="16.0" style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 12, 0.1, 0, 3);">
+                    <padding>
+                        <Insets bottom="28.0" left="30.0" right="30.0" top="26.0" />
+                    </padding>
+
+                    <Label style="-fx-text-fill: #111111; -fx-font-size: 17px; -fx-font-weight: bold;" text="Homestay per Kabupaten/Kota" />
+
+                    <VBox fx:id="kabupatenStatsContainer" spacing="12.0" />
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

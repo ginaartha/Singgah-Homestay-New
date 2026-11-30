@@ -38,20 +38,21 @@ public class KelolaReservasiController {
             return;
         }
 
-        refreshPaidReservations();
+        refreshReservations();
     }
 
-    private void refreshPaidReservations() {
+    private void refreshReservations() {
         bookedRoomsSummaryPane.getChildren().clear();
         reservationsContainer.getChildren().clear();
 
-        List<UserSession.ReservationRecord> paidRecords = UserSession.getPaidReservations();
+        List<UserSession.ReservationRecord> allRecords = UserSession.getReservationsForCurrentHost();
+        long paidCount = allRecords.stream().filter(r -> r.isPaid).count();
         if (totalPaidReservationsLabel != null) {
-            totalPaidReservationsLabel.setText(String.valueOf(paidRecords.size()));
+            totalPaidReservationsLabel.setText(paidCount + " / " + allRecords.size());
         }
 
-        if (paidRecords.isEmpty()) {
-            Label emptyChip = new Label("Belum ada kamar yang direservasi & dibayar saat ini.");
+        if (allRecords.isEmpty()) {
+            Label emptyChip = new Label("Belum ada reservasi masuk untuk homestay Anda saat ini.");
             emptyChip.setStyle("-fx-text-fill: rgba(255,255,255,0.85); -fx-font-size: 12px;");
             bookedRoomsSummaryPane.getChildren().add(emptyChip);
 
@@ -59,20 +60,21 @@ public class KelolaReservasiController {
             emptyBox.setStyle("-fx-background-color: rgba(255,255,255,0.08); -fx-background-radius: 14; -fx-padding: 26;");
             Label emptyTitle = new Label("Belum ada reservasi masuk");
             emptyTitle.setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
-            Label emptySub = new Label("Reservasi akan otomatis muncul di halaman ini setelah tamu menyelesaikan pembayaran.");
+            Label emptySub = new Label("Pesanan dari tamu akan muncul di sini beserta tombol konfirmasi status pembayaran.");
             emptySub.setStyle("-fx-text-fill: rgba(255,255,255,0.8); -fx-font-size: 12px;");
             emptyBox.getChildren().addAll(emptyTitle, emptySub);
             reservationsContainer.getChildren().add(emptyBox);
             return;
         }
 
-        for (UserSession.ReservationRecord rec : paidRecords) {
+        for (UserSession.ReservationRecord rec : allRecords) {
             String guestTag = (rec.guestUsername != null && !rec.guestUsername.isEmpty())
                 ? "@" + rec.guestUsername
                 : "Tamu";
+            String payTag = rec.isPaid ? "LUNAS" : "BELUM BAYAR";
 
             Label roomChip = new Label(
-                "• " + rec.villaName + " — " + guestTag + " (" + rec.checkInText + " s/d " + rec.checkOutText + ")"
+                "• " + rec.villaName + " — " + guestTag + " (" + rec.checkInText + " s/d " + rec.checkOutText + ") [" + payTag + "]"
             );
             roomChip.setStyle("-fx-background-color: white; -fx-text-fill: #1B431E; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 6 14 6 14;");
             bookedRoomsSummaryPane.getChildren().add(roomChip);
@@ -82,7 +84,7 @@ public class KelolaReservasiController {
     }
 
     private Image loadVillaImage(String path) {
-        String target = (path != null && !path.isEmpty()) ? path : "/../images/DhyanaVilla.png";
+        String target = (path != null && !path.isEmpty()) ? path : "/images/DhyanaVilla.png";
         try {
             if (target.startsWith("file:") || target.startsWith("http:") || target.startsWith("https:")) {
                 return new Image(target);
@@ -121,23 +123,46 @@ public class KelolaReservasiController {
         Region headerSpacer = new Region();
         HBox.setHgrow(headerSpacer, Priority.ALWAYS);
 
+        // Badge Status Pembayaran
+        Label paymentStatusBadge = new Label(rec.isPaid ? "SUDAH DIBAYAR" : "BELUM DIBAYAR");
+        if (rec.isPaid) {
+            paymentStatusBadge.setStyle("-fx-background-color: #DFF3E3; -fx-text-fill: #1B5E20; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 12 5 12;");
+        } else {
+            paymentStatusBadge.setStyle("-fx-background-color: #FDECEA; -fx-text-fill: #B84A27; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 12 5 12;");
+        }
+
+        // Tombol Manual Host untuk Mengubah Status Pembayaran
+        Button togglePaymentBtn = new Button(rec.isPaid ? "Tandai Belum Dibayar" : "Tandai Sudah Dibayar");
+        togglePaymentBtn.setStyle(rec.isPaid
+            ? "-fx-background-color: #888888; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 12 5 12; -fx-cursor: hand;"
+            : "-fx-background-color: #245228; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 12 5 12; -fx-cursor: hand;");
+        togglePaymentBtn.setOnAction(e -> {
+            String nextPayStatus = rec.isPaid ? "BELUM DIBAYAR" : "SUDAH DIBAYAR";
+            if (UserSession.updatePaymentStatus(rec.idReservasi, rec.idPembayaran, nextPayStatus)) {
+                refreshReservations();
+            }
+        });
+
         Label statusBadge = new Label("Progres: " + rec.status);
-        statusBadge.setStyle("-fx-background-color: #E8EDE8; -fx-text-fill: #245228; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 14 5 14;");
+        statusBadge.setStyle("-fx-background-color: #E8EDE8; -fx-text-fill: #245228; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 12 5 12;");
 
         Button nextProgressBtn = new Button("Update Progres");
         nextProgressBtn.setStyle("-fx-background-color: #F2A007; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 12 5 12; -fx-cursor: hand;");
         nextProgressBtn.setOnAction(e -> {
-            if ("Terkonfirmasi".equalsIgnoreCase(rec.status) || "Bayar di Tempat".equalsIgnoreCase(rec.status)) {
-                rec.status = "Check-in / Berjalan";
+            String nextStatus;
+            if ("Menunggu Pembayaran".equalsIgnoreCase(rec.status) || "Terkonfirmasi".equalsIgnoreCase(rec.status)) {
+                nextStatus = "Check-in / Berjalan";
             } else if ("Check-in / Berjalan".equalsIgnoreCase(rec.status)) {
-                rec.status = "Selesai";
+                nextStatus = "Selesai";
             } else {
-                rec.status = "Terkonfirmasi";
+                nextStatus = rec.isPaid ? "Terkonfirmasi" : "Menunggu Pembayaran";
             }
-            refreshPaidReservations();
+            if (UserSession.updateReservationProgress(rec.idReservasi, nextStatus)) {
+                refreshReservations();
+            }
         });
 
-        header.getChildren().addAll(orderIdBox, guestBadge, headerSpacer, statusBadge, nextProgressBtn);
+        header.getChildren().addAll(orderIdBox, guestBadge, headerSpacer, paymentStatusBadge, togglePaymentBtn, statusBadge, nextProgressBtn);
 
         HBox body = new HBox(22.0);
         body.setAlignment(Pos.CENTER_LEFT);
@@ -167,6 +192,12 @@ public class KelolaReservasiController {
 
         Label roomLabel = new Label("Kamar direservasi: " + rec.roomSummary);
         roomLabel.setStyle("-fx-text-fill: #245228; -fx-font-size: 12px; -fx-font-weight: bold;");
+
+        if (rec.senderName != null && !rec.senderName.isEmpty()) {
+            Label senderLbl = new Label("Info Pengirim Transfer: " + rec.senderName);
+            senderLbl.setStyle("-fx-text-fill: #8A5300; -fx-font-size: 11px; -fx-font-weight: bold;");
+            details.getChildren().add(senderLbl);
+        }
 
         HBox datesRow = new HBox(28.0);
         datesRow.setPadding(new Insets(8.0, 0, 0, 0));

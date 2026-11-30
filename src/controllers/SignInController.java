@@ -1,7 +1,7 @@
 package controllers;
-import java.io.IOException;
 
 import app.App;
+import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.PasswordField;
@@ -28,8 +28,9 @@ public class SignInController {
             return;
         }
 
+        // Jika login sebagai Admin (admin / admin123), langsung masuk ke AdminDashboard
         if (UserSession.authenticateWithRole(identifier, password, "ADMIN")) {
-            navigate("LandingPage");
+            navigate("AdminDashboard");
             return;
         }
 
