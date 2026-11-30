@@ -52,7 +52,8 @@ public class HostDashboardController {
     @FXML private FlowPane hostVillasContainer;
 
     private int editingVillaId = -1;
-    private String selectedImagePath = "";
+    private String selectedImageName = "";
+    private byte[] selectedImageData = null;
 
     @FXML
     public void initialize() {
@@ -116,16 +117,21 @@ public class HostDashboardController {
 
         File file = fileChooser.showOpenDialog(mainScrollPane.getScene().getWindow());
         if (file != null) {
-            selectedImagePath = file.toURI().toString();
-            selectedImageLabel.setText(file.getName());
-            clearImageBtn.setVisible(true);
-            clearImageBtn.setManaged(true);
+            byte[] bytes = UserSession.readFileBytes(file);
+            if (bytes != null && bytes.length > 0) {
+                selectedImageData = bytes;
+                selectedImageName = file.getName();
+                selectedImageLabel.setText(file.getName() + " (siap disimpan ke database)");
+                clearImageBtn.setVisible(true);
+                clearImageBtn.setManaged(true);
+            }
         }
     }
 
     @FXML
     private void handleClearImage() {
-        selectedImagePath = "";
+        selectedImageName = "";
+        selectedImageData = null;
         selectedImageLabel.setText("Belum ada foto dipilih (tampil default)");
         clearImageBtn.setVisible(false);
         clearImageBtn.setManaged(false);
@@ -174,10 +180,10 @@ public class HostDashboardController {
         }
         facilitiesField.setText(cleanFac);
 
-        if (v.imagePath != null && !v.imagePath.isEmpty()) {
-            selectedImagePath = v.imagePath;
-            String fileName = v.imagePath.substring(v.imagePath.lastIndexOf('/') + 1);
-            selectedImageLabel.setText("Foto terpasang: " + fileName);
+        if ((v.imageData != null && v.imageData.length > 0) || (v.imagePath != null && !v.imagePath.isEmpty())) {
+            selectedImageData = v.imageData;
+            selectedImageName = v.imagePath != null ? v.imagePath : "foto_tersimpan.jpg";
+            selectedImageLabel.setText("Foto terpasang: " + selectedImageName);
             clearImageBtn.setVisible(true);
             clearImageBtn.setManaged(true);
         } else {
@@ -233,29 +239,16 @@ public class HostDashboardController {
         String formattedFacilities = maxGuests + " tamu • " + (facilities.isEmpty() ? "Kamar mandi dalam • Wi-Fi" : facilities);
 
         if (editingVillaId > 0) {
-            UserSession.updateVillaById(editingVillaId, name, regency, address, maxGuests, formattedFacilities, price, selectedImagePath);
+            UserSession.updateVillaById(editingVillaId, name, regency, address, maxGuests, formattedFacilities, price, selectedImageName, selectedImageData);
             handleCloseForm();
             refreshVillas();
-            showAlert(Alert.AlertType.INFORMATION, "Kamar Diperbarui", "Perubahan pada " + name + " berhasil disimpan!");
+            showAlert(Alert.AlertType.INFORMATION, "Kamar Diperbarui", "Perubahan pada " + name + " berhasil disimpan ke database!");
         } else {
-            UserSession.addVilla(name, regency, address, maxGuests, formattedFacilities, price, selectedImagePath);
+            UserSession.addVilla(name, regency, address, maxGuests, formattedFacilities, price, selectedImageName, selectedImageData);
             handleCloseForm();
             refreshVillas();
             showAlert(Alert.AlertType.INFORMATION, "Menunggu Verifikasi Admin",
-                name + " telah dikirim ke Admin. Homestay akan otomatis tampil di daftar Anda dan halaman Tamu setelah disetujui Admin.");
-        }
-    }
-
-    private Image loadVillaImage(String path) {
-        String target = (path != null && !path.isEmpty()) ? path : "/images/DhyanaVilla.png";
-        try {
-            if (target.startsWith("file:") || target.startsWith("http:") || target.startsWith("https:")) {
-                return new Image(target);
-            }
-            var stream = getClass().getResourceAsStream(target);
-            return stream != null ? new Image(stream) : null;
-        } catch (Exception e) {
-            return null;
+                name + " beserta fotonya telah tersimpan di database dan dikirim ke Admin untuk verifikasi.");
         }
     }
 
@@ -288,7 +281,7 @@ public class HostDashboardController {
             imgWrap.setPrefHeight(170.0);
             imgWrap.setStyle("-fx-background-color: #4A6F4D; -fx-background-radius: 16 16 0 0;");
 
-            Image loadedImg = loadVillaImage(v.imagePath);
+            Image loadedImg = UserSession.resolveVillaImage(v.imagePath, v.imageData);
             if (loadedImg != null) {
                 ImageView iv = new ImageView(loadedImg);
                 iv.setFitWidth(300.0);

@@ -92,19 +92,6 @@ public class HasilPencarianController {
         return 0;
     }
 
-    private Image loadVillaImage(String path) {
-        String target = (path != null && !path.isEmpty()) ? path : "/images/DhyanaVilla.png";
-        try {
-            if (target.startsWith("file:") || target.startsWith("http:") || target.startsWith("https:")) {
-                return new Image(target);
-            }
-            var stream = getClass().getResourceAsStream(target);
-            return stream != null ? new Image(stream) : null;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
     private VBox createVillaCard(UserSession.VillaData villa) {
         VBox card = new VBox();
         card.setPrefWidth(300.0);
@@ -115,7 +102,7 @@ public class HasilPencarianController {
         imageWrapper.setPrefHeight(170.0);
         imageWrapper.setStyle("-fx-background-color: #4A6F4D; -fx-background-radius: 16 16 0 0;");
 
-        Image loaded = loadVillaImage(villa.imagePath);
+        Image loaded = UserSession.resolveVillaImage(villa.imagePath, villa.imageData);
         if (loaded != null) {
             ImageView imageView = new ImageView(loaded);
             imageView.setFitHeight(170.0);
@@ -150,7 +137,7 @@ public class HasilPencarianController {
         Button bookingBtn = new Button("Booking");
         bookingBtn.setStyle("-fx-background-color: #245228; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 6 16 6 16; -fx-cursor: hand;");
         bookingBtn.setOnAction(e -> {
-            UserSession.setSelectedVilla(villa.id, villa.name, villa.fullAddress, villa.facilities, villa.pricePerNight, villa.imagePath);
+            UserSession.setSelectedVilla(villa.id, villa.name, villa.fullAddress, villa.facilities, villa.pricePerNight, villa.imagePath, villa.imageData);
             try {
                 App.setRoot("DetailVilla");
             } catch (IOException ex) {

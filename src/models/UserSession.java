@@ -1,11 +1,8 @@
 package models;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -68,6 +65,7 @@ public class UserSession {
     private static String selectedVillaFacilities;
     private static int selectedVillaPrice;
     private static String selectedVillaImage;
+    private static byte[] selectedVillaImageData;
 
     private static LocalDate bookingCheckIn;
     private static LocalDate bookingCheckOut;
@@ -88,11 +86,12 @@ public class UserSession {
         public int pricePerNight;
         public String priceText;
         public String imagePath;
+        public byte[] imageData;
         public String statusVerifikasi;
 
         public VillaData(int id, int idPemilik, String hostName, String name, String area, String regency,
                          String fullAddress, int maxGuests, String facilities, int pricePerNight,
-                         String priceText, String imagePath, String statusVerifikasi) {
+                         String priceText, String imagePath, byte[] imageData, String statusVerifikasi) {
             this.id = id;
             this.idPemilik = idPemilik;
             this.hostName = hostName;
@@ -105,6 +104,7 @@ public class UserSession {
             this.pricePerNight = pricePerNight;
             this.priceText = priceText;
             this.imagePath = imagePath;
+            this.imageData = imageData;
             this.statusVerifikasi = statusVerifikasi;
         }
     }
@@ -128,8 +128,8 @@ public class UserSession {
         public int idPembayaran;
         public String orderCode;
         public String status;
-        public String paymentStatus; // "BELUM DIBAYAR" atau "SUDAH DIBAYAR"
-        public String paymentMethod; // "TUNAI" atau "NONTUNAI"
+        public String paymentStatus;
+        public String paymentMethod;
         public String senderName;
         public String villaName;
         public String location;
@@ -140,6 +140,7 @@ public class UserSession {
         public String totalPriceText;
         public String paymentNote;
         public String imagePath;
+        public byte[] imageData;
         public String guestUsername;
         public String guestFullName;
         public boolean isPaid;
@@ -149,7 +150,7 @@ public class UserSession {
                                  String villaName, String location, String roomSummary,
                                  String checkInText, String checkOutText, String durationText,
                                  String totalPriceText, String paymentNote, String imagePath,
-                                 String guestUsername, String guestFullName) {
+                                 byte[] imageData, String guestUsername, String guestFullName) {
             this.idReservasi = idReservasi;
             this.idPembayaran = idPembayaran;
             this.orderCode = orderCode;
@@ -166,53 +167,36 @@ public class UserSession {
             this.totalPriceText = totalPriceText;
             this.paymentNote = paymentNote;
             this.imagePath = imagePath;
+            this.imageData = imageData;
             this.guestUsername = guestUsername != null ? guestUsername : "";
             this.guestFullName = guestFullName != null ? guestFullName : "";
             this.isPaid = "SUDAH DIBAYAR".equalsIgnoreCase(this.paymentStatus);
         }
     }
 
-    // ================= HELPER UPLOAD & LOAD GAMBAR =================
+    // ================= HELPER GAMBAR LINTAS DEVICE =================
 
-    /**
-     * Menyalin file gambar yang dipilih Host dari device ke folder lokal proyek "host_uploads/"
-     * dan mengembalikan path relatifnya (mis. "host_uploads/homestay_1732956000_foto.jpg")
-     * untuk disimpan di kolom image_path pada database.
-     */
-    public static String saveUploadedImageToProject(File sourceFile) {
-        if (sourceFile == null || !sourceFile.exists()) return "";
+    public static byte[] readFileBytes(File file) {
+        if (file == null || !file.exists()) return null;
         try {
-            Path uploadDir = Paths.get("host_uploads");
-            if (!Files.exists(uploadDir)) {
-                Files.createDirectories(uploadDir);
-            }
-            String cleanName = sourceFile.getName().replaceAll("[^a-zA-Z0-9._-]", "_");
-            String uniqueName = "homestay_" + System.currentTimeMillis() + "_" + cleanName;
-            Path targetPath = uploadDir.resolve(uniqueName);
-            Files.copy(sourceFile.toPath(), targetPath, StandardCopyOption.REPLACE_EXISTING);
-            return "host_uploads/" + uniqueName;
-        } catch (IOException e) {
+            return Files.readAllBytes(file.toPath());
+        } catch (Exception e) {
             e.printStackTrace();
-            return sourceFile.toURI().toString();
+            return null;
         }
     }
 
-    /**
-     * Memuat objek Image JavaFX baik dari resource internal (/images/...) maupun dari folder host_uploads/ / URI file.
-     */
-    public static Image resolveImage(String path) {
-        String target = (path != null && !path.trim().isEmpty()) ? path.trim() : "/images/DhyanaVilla.png";
+    public static Image resolveVillaImage(String path, byte[] imageData) {
         try {
-            if (target.startsWith("file:") || target.startsWith("http:") || target.startsWith("https:")) {
-                return new Image(target);
+            if (imageData != null && imageData.length > 0) {
+                return new Image(new ByteArrayInputStream(imageData));
             }
-            if (target.startsWith("/")) {
-                var stream = UserSession.class.getResourceAsStream(target);
-                if (stream != null) return new Image(stream);
-            }
-            File localFile = new File(target);
-            if (localFile.exists()) {
-                return new Image(localFile.toURI().toString());
+            String target = (path != null && !path.isEmpty() && path.startsWith("/"))
+                ? path
+                : "/images/DhyanaVilla.png";
+            var stream = UserSession.class.getResourceAsStream(target);
+            if (stream != null) {
+                return new Image(stream);
             }
             var fallback = UserSession.class.getResourceAsStream("/images/DhyanaVilla.png");
             return fallback != null ? new Image(fallback) : null;
@@ -263,6 +247,7 @@ public class UserSession {
             price,
             priceText,
             rs.getString("image_path"),
+            rs.getBytes("image_data"),
             rs.getString("status_verifikasi")
         );
     }
@@ -346,10 +331,10 @@ public class UserSession {
     }
 
     public static void addVilla(String name, String regency, String address, int maxGuests,
-                                String facilities, int pricePerNight, String imagePath) {
+                                String facilities, int pricePerNight, String imageName, byte[] imageData) {
         if (currentUser == null) return;
-        String sql = "INSERT INTO homestay (id_pemilik, id_kabupaten, nama_homestay, alamat_lengkap, kapasitas_tamu, fasilitas, harga_per_malam, image_path, status_verifikasi) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING')";
+        String sql = "INSERT INTO homestay (id_pemilik, id_kabupaten, nama_homestay, alamat_lengkap, kapasitas_tamu, fasilitas, harga_per_malam, image_path, image_data, status_verifikasi) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING')";
         try (Connection conn = DatabaseConnection.getConnection()) {
             int kabId = getOrCreateKabupatenId(conn, regency);
             try (PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -360,7 +345,12 @@ public class UserSession {
                 stmt.setInt(5, maxGuests);
                 stmt.setString(6, facilities);
                 stmt.setInt(7, pricePerNight);
-                stmt.setString(8, imagePath != null ? imagePath : "");
+                stmt.setString(8, imageName != null ? imageName : "");
+                if (imageData != null && imageData.length > 0) {
+                    stmt.setBytes(9, imageData);
+                } else {
+                    stmt.setNull(9, Types.LONGVARBINARY);
+                }
                 stmt.executeUpdate();
             }
         } catch (SQLException e) {
@@ -369,8 +359,9 @@ public class UserSession {
     }
 
     public static void updateVillaById(int idHomestay, String name, String regency, String address,
-                                       int maxGuests, String facilities, int pricePerNight, String imagePath) {
-        String sql = "UPDATE homestay SET id_kabupaten=?, nama_homestay=?, alamat_lengkap=?, kapasitas_tamu=?, fasilitas=?, harga_per_malam=?, image_path=? WHERE id_homestay=?";
+                                       int maxGuests, String facilities, int pricePerNight,
+                                       String imageName, byte[] imageData) {
+        String sql = "UPDATE homestay SET id_kabupaten=?, nama_homestay=?, alamat_lengkap=?, kapasitas_tamu=?, fasilitas=?, harga_per_malam=?, image_path=?, image_data=? WHERE id_homestay=?";
         try (Connection conn = DatabaseConnection.getConnection()) {
             int kabId = getOrCreateKabupatenId(conn, regency);
             try (PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -380,8 +371,13 @@ public class UserSession {
                 stmt.setInt(4, maxGuests);
                 stmt.setString(5, facilities);
                 stmt.setInt(6, pricePerNight);
-                stmt.setString(7, imagePath != null ? imagePath : "");
-                stmt.setInt(8, idHomestay);
+                stmt.setString(7, imageName != null ? imageName : "");
+                if (imageData != null && imageData.length > 0) {
+                    stmt.setBytes(8, imageData);
+                } else {
+                    stmt.setNull(8, Types.LONGVARBINARY);
+                }
+                stmt.setInt(9, idHomestay);
                 stmt.executeUpdate();
             }
         } catch (SQLException e) {
@@ -563,6 +559,7 @@ public class UserSession {
             "Rp " + String.format("%,d", total).replace(',', '.'),
             paymentNote,
             rs.getString("image_path"),
+            rs.getBytes("image_data"),
             rs.getString("guest_username"),
             rs.getString("guest_fullname")
         );
@@ -572,7 +569,7 @@ public class UserSession {
         List<ReservationRecord> list = new ArrayList<>();
         if (currentUser == null) return list;
         String sql = "SELECT r.*, p.id_pembayaran, p.metode, p.status_pembayaran, p.nama_pengirim, " +
-                     "h.nama_homestay, h.alamat_lengkap, h.fasilitas, h.image_path, " +
+                     "h.nama_homestay, h.alamat_lengkap, h.fasilitas, h.image_path, h.image_data, " +
                      "u.username AS guest_username, u.nama_lengkap AS guest_fullname " +
                      "FROM reservasi r " +
                      "JOIN pembayaran p ON r.id_reservasi = p.id_reservasi " +
@@ -598,7 +595,7 @@ public class UserSession {
         List<ReservationRecord> list = new ArrayList<>();
         if (currentUser == null) return list;
         String sql = "SELECT r.*, p.id_pembayaran, p.metode, p.status_pembayaran, p.nama_pengirim, " +
-                     "h.nama_homestay, h.alamat_lengkap, h.fasilitas, h.image_path, " +
+                     "h.nama_homestay, h.alamat_lengkap, h.fasilitas, h.image_path, h.image_data, " +
                      "u.username AS guest_username, u.nama_lengkap AS guest_fullname " +
                      "FROM reservasi r " +
                      "JOIN pembayaran p ON r.id_reservasi = p.id_reservasi " +
@@ -863,13 +860,14 @@ public class UserSession {
     public static String getSearchDate() { return searchDate; }
     public static String getSearchGuests() { return searchGuests; }
 
-    public static void setSelectedVilla(int id, String name, String address, String facilities, int price, String imagePath) {
+    public static void setSelectedVilla(int id, String name, String address, String facilities, int price, String imagePath, byte[] imageData) {
         UserSession.selectedVillaId = id;
         UserSession.selectedVillaName = name;
         UserSession.selectedVillaAddress = address;
         UserSession.selectedVillaFacilities = facilities;
         UserSession.selectedVillaPrice = price;
         UserSession.selectedVillaImage = imagePath;
+        UserSession.selectedVillaImageData = imageData;
     }
     public static int getSelectedVillaId() { return selectedVillaId; }
     public static String getSelectedVillaName() { return selectedVillaName; }
@@ -877,6 +875,7 @@ public class UserSession {
     public static String getSelectedVillaFacilities() { return selectedVillaFacilities; }
     public static int getSelectedVillaPrice() { return selectedVillaPrice; }
     public static String getSelectedVillaImage() { return selectedVillaImage; }
+    public static byte[] getSelectedVillaImageData() { return selectedVillaImageData; }
 
     public static void setActiveBooking(LocalDate checkIn, LocalDate checkOut, String guests, long nights, long totalAmount) {
         UserSession.bookingCheckIn = checkIn;

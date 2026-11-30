@@ -70,7 +70,7 @@ public class AdminVerifikasiHomestayController {
         imgWrap.setMinSize(175.0, 125.0);
         imgWrap.setMaxSize(175.0, 125.0);
         imgWrap.setStyle("-fx-background-color: #4A6F4D; -fx-background-radius: 12;");
-        Image img = UserSession.resolveImage(villa.imagePath);
+        Image img = UserSession.resolveVillaImage(villa.imagePath, villa.imageData);
         if (img != null) {
             ImageView iv = new ImageView(img);
             iv.setFitWidth(175.0);

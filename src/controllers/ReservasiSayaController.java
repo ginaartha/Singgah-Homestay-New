@@ -63,19 +63,6 @@ public class ReservasiSayaController {
         }
     }
 
-    private Image loadVillaImage(String path) {
-        String target = (path != null && !path.isEmpty()) ? path : "/images/DhyanaVilla.png";
-        try {
-            if (target.startsWith("file:") || target.startsWith("http:") || target.startsWith("https:")) {
-                return new Image(target);
-            }
-            var stream = getClass().getResourceAsStream(target);
-            return stream != null ? new Image(stream) : null;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
     private VBox createReservationCard(UserSession.ReservationRecord rec) {
         VBox card = new VBox(16.0);
         card.setStyle("-fx-background-color: white; -fx-background-radius: 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 14, 0.1, 0, 4);");
@@ -94,7 +81,6 @@ public class ReservasiSayaController {
         Region headerSpacer = new Region();
         HBox.setHgrow(headerSpacer, Priority.ALWAYS);
 
-        // Badge Status Pembayaran (Sudah Dibayar / Belum Dibayar)
         Label paymentBadge = new Label(rec.isPaid ? "Status Bayar: Sudah Dibayar" : "Status Bayar: Belum Dibayar");
         if (rec.isPaid) {
             paymentBadge.setStyle("-fx-background-color: #DFF3E3; -fx-text-fill: #1B5E20; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 14 5 14;");
@@ -102,7 +88,6 @@ public class ReservasiSayaController {
             paymentBadge.setStyle("-fx-background-color: #FDECEA; -fx-text-fill: #B84A27; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 14 5 14;");
         }
 
-        // Badge Progres Reservasi
         Label statusBadge = new Label("Reservasi: " + rec.status);
         statusBadge.setStyle("-fx-background-color: #E8EDE8; -fx-text-fill: #245228; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 14 5 14;");
 
@@ -116,7 +101,7 @@ public class ReservasiSayaController {
         imgBox.setMaxSize(195.0, 135.0);
         imgBox.setStyle("-fx-background-color: #4A6F4D; -fx-background-radius: 12;");
 
-        Image loaded = loadVillaImage(rec.imagePath);
+        Image loaded = UserSession.resolveVillaImage(rec.imagePath, rec.imageData);
         if (loaded != null) {
             ImageView imgView = new ImageView(loaded);
             imgView.setFitWidth(195.0);

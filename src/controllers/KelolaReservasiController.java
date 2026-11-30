@@ -83,19 +83,6 @@ public class KelolaReservasiController {
         }
     }
 
-    private Image loadVillaImage(String path) {
-        String target = (path != null && !path.isEmpty()) ? path : "/images/DhyanaVilla.png";
-        try {
-            if (target.startsWith("file:") || target.startsWith("http:") || target.startsWith("https:")) {
-                return new Image(target);
-            }
-            var stream = getClass().getResourceAsStream(target);
-            return stream != null ? new Image(stream) : null;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
     private VBox createReservationCard(UserSession.ReservationRecord rec) {
         VBox card = new VBox(16.0);
         card.setStyle("-fx-background-color: white; -fx-background-radius: 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 14, 0.1, 0, 4);");
@@ -123,7 +110,6 @@ public class KelolaReservasiController {
         Region headerSpacer = new Region();
         HBox.setHgrow(headerSpacer, Priority.ALWAYS);
 
-        // Badge Status Pembayaran
         Label paymentStatusBadge = new Label(rec.isPaid ? "SUDAH DIBAYAR" : "BELUM DIBAYAR");
         if (rec.isPaid) {
             paymentStatusBadge.setStyle("-fx-background-color: #DFF3E3; -fx-text-fill: #1B5E20; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 12 5 12;");
@@ -131,7 +117,6 @@ public class KelolaReservasiController {
             paymentStatusBadge.setStyle("-fx-background-color: #FDECEA; -fx-text-fill: #B84A27; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 12 5 12;");
         }
 
-        // Tombol Manual Host untuk Mengubah Status Pembayaran
         Button togglePaymentBtn = new Button(rec.isPaid ? "Tandai Belum Dibayar" : "Tandai Sudah Dibayar");
         togglePaymentBtn.setStyle(rec.isPaid
             ? "-fx-background-color: #888888; -fx-text-fill: white; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 14; -fx-padding: 5 12 5 12; -fx-cursor: hand;"
@@ -172,7 +157,7 @@ public class KelolaReservasiController {
         imgBox.setMaxSize(195.0, 135.0);
         imgBox.setStyle("-fx-background-color: #4A6F4D; -fx-background-radius: 12;");
 
-        Image loadedImg = loadVillaImage(rec.imagePath);
+        Image loadedImg = UserSession.resolveVillaImage(rec.imagePath, rec.imageData);
         if (loadedImg != null) {
             ImageView imgView = new ImageView(loadedImg);
             imgView.setFitWidth(195.0);
