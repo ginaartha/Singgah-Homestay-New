@@ -14,6 +14,11 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         scene = new Scene(loadFXML("LandingPage"), 1120, 760);
+        String datePickerCss = "data:text/css," +
+        ".date-picker-popup .month-year-pane .label { -fx-text-fill: #1A1A1A; -fx-font-weight: bold; }" +
+        ".date-picker-popup .spinner .button .left-arrow, " +
+        ".date-picker-popup .spinner .button .right-arrow { -fx-background-color: #1A1A1A; }";
+        scene.getStylesheets().add(datePickerCss);
         stage.setTitle("Singgah - Homestay Booking Bali");
         stage.setScene(scene);
         stage.show();
