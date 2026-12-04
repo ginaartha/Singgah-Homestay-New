@@ -3,7 +3,6 @@ package controllers;
 import app.App;
 import java.io.IOException;
 import java.time.LocalDate;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -11,11 +10,13 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import models.UserSession;
+import models.UserSession.HostBankInfo;
 
 public class PembayaranController {
 
     @FXML private Label bookingSummaryLabel;
     @FXML private Label totalAmountLabel;
+
     @FXML private Button tunaiBtn;
     @FXML private Button nonTunaiBtn;
 
@@ -23,64 +24,59 @@ public class PembayaranController {
     @FXML private Label detailTitleLabel;
     @FXML private Label detailBodyLabel;
     @FXML private TextField senderNameField;
+
     @FXML private Button lanjutBtn;
 
-    private String selectedMethod = null; // "TUNAI" atau "NONTUNAI"
+    private String selectedMethod = null;
     private boolean stepTwoShown = false;
 
-    private static final String SELECTED_STYLE =
-        "-fx-background-color: #245228; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12px; -fx-border-color: #245228; -fx-border-width: 1.5; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 7 16 7 16; -fx-cursor: hand;";
     private static final String UNSELECTED_STYLE =
-        "-fx-background-color: white; -fx-text-fill: #1B431E; -fx-font-weight: bold; -fx-font-size: 12px; -fx-border-color: #245228; -fx-border-width: 1.5; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 7 16 7 16; -fx-cursor: hand;";
+        "-fx-background-color: white; -fx-text-fill: #1B431E; -fx-font-weight: bold; " +
+        "-fx-font-size: 12px; -fx-border-color: #245228; -fx-border-width: 1.5; " +
+        "-fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 7 16 7 16; -fx-cursor: hand;";
+
+    private static final String SELECTED_STYLE =
+        "-fx-background-color: #245228; -fx-text-fill: white; -fx-font-weight: bold; " +
+        "-fx-font-size: 12px; -fx-border-color: #245228; -fx-border-width: 1.5; " +
+        "-fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 7 16 7 16; -fx-cursor: hand;";
 
     @FXML
     public void initialize() {
-        if (!UserSession.isLoggedIn()) {
-            Platform.runLater(() -> {
-                Alert alert = new Alert(Alert.AlertType.WARNING);
-                alert.setTitle("Masuk Diperlukan");
-                alert.setHeaderText(null);
-                alert.setContentText("Silakan masuk ke akun Anda terlebih dahulu untuk melakukan pembayaran.");
-                alert.showAndWait();
-                try {
-                    App.setRoot("SignInPage");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            });
-            return;
-        }
-
-        String villaName = UserSession.getSelectedVillaName() != null ? UserSession.getSelectedVillaName() : "Dhyana Villa";
+        String villaName = UserSession.getSelectedVillaName() != null
+            ? UserSession.getSelectedVillaName()
+            : "Dhyana Villa";
         long nights = UserSession.getBookingNights() > 0 ? UserSession.getBookingNights() : 1;
         long total = UserSession.getBookingTotalAmount() > 0 ? UserSession.getBookingTotalAmount() : 250000;
 
-        bookingSummaryLabel.setText(villaName + "  •  " + nights + " malam");
+        bookingSummaryLabel.setText(villaName + " • " + nights + " malam");
         totalAmountLabel.setText("Rp " + String.format("%,d,00", total).replace(',', '.'));
     }
 
     @FXML
     private void handleSelectTunai() {
         selectedMethod = "TUNAI";
+        stepTwoShown = false;
         tunaiBtn.setStyle(SELECTED_STYLE);
         nonTunaiBtn.setStyle(UNSELECTED_STYLE);
-
-        stepTwoShown = false;
-        paymentDetailBox.setVisible(false);
-        paymentDetailBox.setManaged(false);
+        hideDetailsBox();
         lanjutBtn.setText("Lanjut");
     }
 
     @FXML
     private void handleSelectNonTunai() {
         selectedMethod = "NONTUNAI";
+        stepTwoShown = false;
         nonTunaiBtn.setStyle(SELECTED_STYLE);
         tunaiBtn.setStyle(UNSELECTED_STYLE);
+        hideDetailsBox();
+        lanjutBtn.setText("Lanjut");
+    }
 
-        stepTwoShown = false;
+    private void hideDetailsBox() {
         paymentDetailBox.setVisible(false);
         paymentDetailBox.setManaged(false);
-        lanjutBtn.setText("Lanjut");
+        senderNameField.setVisible(false);
+        senderNameField.setManaged(false);
     }
 
     @FXML
@@ -89,7 +85,7 @@ public class PembayaranController {
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle("Metode Belum Dipilih");
             alert.setHeaderText(null);
-            alert.setContentText("Silakan pilih metode pembayaran (Tunai atau Non-tunai) terlebih dahulu.");
+            alert.setContentText("Silakan pilih metode pembayaran Tunai atau Non-tunai terlebih dahulu.");
             alert.showAndWait();
             return;
         }
@@ -100,21 +96,25 @@ public class PembayaranController {
             paymentDetailBox.setManaged(true);
 
             if ("TUNAI".equals(selectedMethod)) {
-                detailTitleLabel.setText("Pembayaran Tunai di Lokasi");
-                detailBodyLabel.setText("Silakan lakukan pembayaran tunai langsung kepada Host saat check-in. Status pembayaran akan diperbarui oleh Host setelah uang diterima.");
+                detailTitleLabel.setText("Instruksi Pembayaran Tunai");
+                detailBodyLabel.setText(
+                    "Silakan lakukan pembayaran langsung di meja resepsionis saat check-in.\n" +
+                    "Status awal pesanan adalah BELUM DIBAYAR hingga Host mengonfirmasi pembayaran Anda."
+                );
                 senderNameField.setVisible(false);
                 senderNameField.setManaged(false);
                 lanjutBtn.setText("Buat Pesanan");
             } else {
-                UserSession.HostBankInfo bank = UserSession.getBankInfoByHomestayId(UserSession.getSelectedVillaId());
-                String bankText = (bank != null)
-                    ? "Bank " + bank.bankName + "  •  " + bank.bankAccount + "\na.n. " + bank.holderName
-                    : "Rekening Host belum tersedia";
+                HostBankInfo hostBank = UserSession.getBankInfoByHomestayId(UserSession.getSelectedVillaId());
+                String bankText = (hostBank != null && hostBank.bankName != null && !hostBank.bankName.isEmpty())
+                    ? hostBank.bankName + " - " + hostBank.bankAccount + " (a.n. " + hostBank.holderName + ")"
+                    : "Belum diatur oleh Host (hubungi Host saat check-in)";
 
-                detailTitleLabel.setText("Transfer ke Rekening Pemilik Villa");
+                detailTitleLabel.setText("Instruksi Pembayaran Non-Tunai (Transfer)");
                 detailBodyLabel.setText(
+                    "Rekening Tujuan Host:\n" +
                     bankText + "\n" +
-                    "Harap transfer sesuai nominal total di atas. Status akan berubah menjadi 'Sudah Dibayar' setelah diverifikasi oleh Host."
+                    "Setelah transfer, pesanan tercatat sebagai BELUM DIBAYAR hingga diverifikasi Host."
                 );
                 senderNameField.setVisible(true);
                 senderNameField.setManaged(true);
@@ -123,30 +123,62 @@ public class PembayaranController {
             return;
         }
 
-        LocalDate checkIn = UserSession.getBookingCheckIn() != null ? UserSession.getBookingCheckIn() : LocalDate.now().plusDays(1);
-        LocalDate checkOut = UserSession.getBookingCheckOut() != null ? UserSession.getBookingCheckOut() : checkIn.plusDays(1);
+        if (!UserSession.isHomestayAvailable(UserSession.getSelectedVillaId())) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Kamar Tidak Tersedia");
+            alert.setHeaderText(null);
+            alert.setContentText("Maaf, homestay ini baru saja dipesan oleh tamu lain.");
+            alert.showAndWait();
+            try {
+                App.setRoot("LandingPage");
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            return;
+        }
+
+        LocalDate checkIn = UserSession.getBookingCheckIn() != null
+            ? UserSession.getBookingCheckIn()
+            : LocalDate.now().plusDays(1);
+        LocalDate checkOut = UserSession.getBookingCheckOut() != null
+            ? UserSession.getBookingCheckOut()
+            : checkIn.plusDays(1);
         long nights = UserSession.getBookingNights() > 0 ? UserSession.getBookingNights() : 1;
-        long total = UserSession.getBookingTotalAmount() > 0 ? UserSession.getBookingTotalAmount() : 250000;
-        String sender = (senderNameField != null) ? senderNameField.getText().trim() : "";
+        long totalAmount = UserSession.getBookingTotalAmount() > 0 ? UserSession.getBookingTotalAmount() : 250000;
+        String senderName = "NONTUNAI".equals(selectedMethod) ? senderNameField.getText() : "";
 
         boolean saved = UserSession.createReservationWithPayment(
-            UserSession.getSelectedVillaId(), checkIn, checkOut, nights, total, selectedMethod, sender
+            UserSession.getSelectedVillaId(),
+            checkIn,
+            checkOut,
+            nights,
+            totalAmount,
+            selectedMethod,
+            senderName
         );
 
         if (!saved) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Gagal Menyimpan");
+            alert.setTitle("Gagal Memproses");
             alert.setHeaderText(null);
-            alert.setContentText("Terjadi kesalahan saat menyimpan reservasi ke database.");
+            alert.setContentText("Maaf, homestay ini sudah tidak tersedia atau terjadi kendala koneksi database.");
             alert.showAndWait();
+            try {
+                App.setRoot("LandingPage");
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
             return;
         }
 
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Reservasi Dibuat");
-        alert.setHeaderText(null);
-        alert.setContentText("Pesanan berhasil dibuat dengan status 'BELUM DIBAYAR'. Host akan memverifikasi pembayaran Anda secara manual.");
-        alert.showAndWait();
+        Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
+        successAlert.setTitle("Pesanan Berhasil Dibuat");
+        successAlert.setHeaderText(null);
+        successAlert.setContentText(
+            "Pesanan Anda telah dicatat dengan status BELUM DIBAYAR.\n" +
+            "Host akan mengonfirmasi pembayaran Anda pada menu Kelola Reservasi."
+        );
+        successAlert.showAndWait();
 
         try {
             App.setRoot("ReservasiSaya");
@@ -194,12 +226,9 @@ public class PembayaranController {
 
     @FXML
     private void handleProfileClick() {
+        if (!UserSession.isLoggedIn()) return;
         try {
-            if ("HOST".equalsIgnoreCase(UserSession.getRole())) {
-                App.setRoot("HostProfilPage");
-            } else {
-                App.setRoot("TamuProfilPage");
-            }
+            App.setRoot("TamuProfilPage");
         } catch (IOException e) {
             e.printStackTrace();
         }

@@ -77,7 +77,7 @@ public class LandingPageController {
     private VBox createVillaCard(UserSession.VillaData villa) {
         VBox card = new VBox();
         card.setPrefWidth(300.0);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 12, 0.1, 0, 3);");
+        card.setStyle("-fx-background-color: white; -fx-background-radius: 16;");
 
         StackPane imageWrapper = new StackPane();
         imageWrapper.setMinHeight(170.0);

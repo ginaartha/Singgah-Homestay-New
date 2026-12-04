@@ -64,7 +64,7 @@ public class AdminVerifikasiHomestayController {
         HBox card = new HBox(20.0);
         card.setAlignment(Pos.CENTER_LEFT);
         card.setPadding(new Insets(18.0, 24.0, 18.0, 24.0));
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 12, 0.1, 0, 3);");
+        card.setStyle("-fx-background-color: white; -fx-background-radius: 16;");
 
         StackPane imgWrap = new StackPane();
         imgWrap.setMinSize(175.0, 125.0);

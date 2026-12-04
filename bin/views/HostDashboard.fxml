@@ -18,7 +18,6 @@
 
     <VBox fillWidth="true" minHeight="758.0" style="-fx-background-color: #1B431E;">
 
-        <!-- Top Navbar Khusus Host -->
         <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #163819;">
             <padding>
                 <Insets bottom="16.0" left="48.0" right="48.0" top="16.0" />
@@ -34,7 +33,6 @@
 
             <Region HBox.hgrow="ALWAYS" />
 
-            <!-- Center Pill Navigation (Kelola Homestay & Kelola Reservasi) -->
             <HBox alignment="CENTER" spacing="14.0" style="-fx-background-color: white; -fx-background-radius: 30;">
                 <padding>
                     <Insets bottom="6.0" left="20.0" right="20.0" top="6.0" />
@@ -45,7 +43,6 @@
 
             <Region HBox.hgrow="ALWAYS" />
 
-            <!-- Profile Button -->
             <Button onAction="#handleProfileClick" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: white; -fx-background-radius: 50; -fx-cursor: hand; -fx-padding: 0;">
                 <graphic>
                     <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
@@ -57,7 +54,6 @@
             </Button>
         </HBox>
 
-        <!-- Hero Section Host -->
         <StackPane alignment="CENTER_LEFT" minHeight="220.0" style="-fx-background-color: #265229;">
             <padding>
                 <Insets bottom="36.0" left="64.0" right="64.0" top="36.0" />
@@ -74,7 +70,6 @@
 
                 <Region HBox.hgrow="ALWAYS" />
 
-                <!-- Ringkasan Cepat -->
                 <HBox spacing="14.0">
                     <VBox alignment="CENTER" style="-fx-background-color: rgba(255,255,255,0.12); -fx-background-radius: 14; -fx-padding: 14 22 14 22;">
                         <Label fx:id="statTotalVillaLabel" style="-fx-text-fill: #E8A838; -fx-font-size: 26px; -fx-font-weight: bold;" text="3" />
@@ -88,7 +83,6 @@
             </HBox>
         </StackPane>
 
-        <!-- Main Body Container: Kelola Homestay -->
         <VBox spacing="24.0">
             <padding>
                 <Insets bottom="56.0" left="64.0" right="64.0" top="32.0" />
@@ -104,8 +98,7 @@
                     <Button fx:id="toggleFormBtn" onAction="#handleOpenAddForm" style="-fx-background-color: #E8A838; -fx-text-fill: #163819; -fx-font-weight: bold; -fx-font-size: 13px; -fx-background-radius: 22; -fx-padding: 9 20 9 20; -fx-cursor: hand;" text="+ Tambah Listing" />
                 </HBox>
 
-                <!-- Form Tambah Listing / Edit Kamar -->
-                <VBox fx:id="villaFormCard" managed="false" spacing="14.0" style="-fx-background-color: white; -fx-background-radius: 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 14, 0.1, 0, 4);" visible="false">
+                <VBox fx:id="villaFormCard" managed="false" spacing="14.0" style="-fx-background-color: white; -fx-background-radius: 16;" visible="false">
                     <padding>
                         <Insets bottom="24.0" left="28.0" right="28.0" top="22.0" />
                     </padding>
@@ -146,7 +139,6 @@
                         </VBox>
                     </HBox>
 
-                    <!-- Opsi Upload / Pilih Foto Homestay atau Kamar -->
                     <HBox alignment="CENTER_LEFT" spacing="12.0">
                         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
                             <Label style="-fx-text-fill: #245228; -fx-font-weight: bold; -fx-font-size: 12px;" text="Foto Homestay / Kamar (Opsional)" />
@@ -164,7 +156,6 @@
                     </HBox>
                 </VBox>
 
-                <!-- Kartu-kartu Listing Villa -->
                 <FlowPane fx:id="hostVillasContainer" hgap="24.0" prefWrapLength="990.0" vgap="24.0" />
             </VBox>
         </VBox>

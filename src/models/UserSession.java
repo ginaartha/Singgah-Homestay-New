@@ -174,8 +174,6 @@ public class UserSession {
         }
     }
 
-    // ================= HELPER GAMBAR LINTAS DEVICE =================
-
     public static byte[] readFileBytes(File file) {
         if (file == null || !file.exists()) return null;
         try {
@@ -205,8 +203,6 @@ public class UserSession {
         }
     }
 
-    // ================= HELPER KABUPATEN =================
-
     private static int getOrCreateKabupatenId(Connection conn, String namaKabupaten) throws SQLException {
         String selectSql = "SELECT id_kabupaten FROM kabupaten WHERE LOWER(nama_kabupaten) = LOWER(?)";
         try (PreparedStatement ps = conn.prepareStatement(selectSql)) {
@@ -227,8 +223,6 @@ public class UserSession {
         }
         return 1;
     }
-
-    // ================= HOMESTAY / VILLA (MYSQL) =================
 
     private static VillaData mapVillaRow(ResultSet rs) throws SQLException {
         int price = rs.getInt("harga_per_malam");
@@ -252,6 +246,23 @@ public class UserSession {
         );
     }
 
+    public static boolean isHomestayAvailable(int idHomestay) {
+        String sql = "SELECT COUNT(*) FROM reservasi " +
+                     "WHERE id_homestay = ? AND status_reservasi IN ('Menunggu Pembayaran', 'Terkonfirmasi')";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, idHomestay);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) == 0;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     public static List<VillaData> getApprovedVillas() {
         List<VillaData> list = new ArrayList<>();
         String sql = "SELECT h.*, k.nama_kabupaten, u.nama_lengkap AS host_name " +
@@ -259,6 +270,11 @@ public class UserSession {
                      "JOIN kabupaten k ON h.id_kabupaten = k.id_kabupaten " +
                      "JOIN users u ON h.id_pemilik = u.id_user " +
                      "WHERE h.status_verifikasi = 'APPROVED' " +
+                     "AND NOT EXISTS (" +
+                     "    SELECT 1 FROM reservasi r " +
+                     "    WHERE r.id_homestay = h.id_homestay " +
+                     "    AND r.status_reservasi IN ('Menunggu Pembayaran', 'Terkonfirmasi')" +
+                     ") " +
                      "ORDER BY h.id_homestay ASC";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
@@ -424,8 +440,6 @@ public class UserSession {
         return null;
     }
 
-    // ================= STATISTIK DASHBOARD ADMIN =================
-
     public static int getTotalUsersCount() {
         String sql = "SELECT COUNT(*) FROM users";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -471,11 +485,12 @@ public class UserSession {
         return stats;
     }
 
-    // ================= RESERVASI & PEMBAYARAN (MYSQL) =================
-
     public static boolean createReservationWithPayment(int idHomestay, LocalDate checkIn, LocalDate checkOut,
                                                        long nights, long totalBayar, String metode, String senderName) {
         if (currentUser == null) return false;
+        if (!isHomestayAvailable(idHomestay)) {
+            return false;
+        }
         String orderCode = "SGH-" + (100000 + (int) (Math.random() * 900000));
         HostBankInfo bankInfo = getBankInfoByHomestayId(idHomestay);
 
@@ -666,8 +681,6 @@ public class UserSession {
         }
     }
 
-    // ================= AKUN & LOGIN (MYSQL) =================
-
     public static boolean isUsernameOrEmailTaken(String username, String email) {
         String sql = "SELECT id_user FROM users WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -832,8 +845,6 @@ public class UserSession {
             return false;
         }
     }
-
-    // ================= GETTER & SETTER SESSION =================
 
     public static boolean isLoggedIn() { return loggedIn && currentUser != null; }
     public static int getUserId() { return currentUser != null ? currentUser.idUser : 0; }

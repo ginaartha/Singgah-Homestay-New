@@ -13,7 +13,6 @@
 
 <BorderPane prefHeight="760.0" prefWidth="1120.0" style="-fx-background-color: #265229;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.AdminVerifikasiHomestayController">
 
-    <!-- Top Navbar -->
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #163819; -fx-border-color: rgba(255,255,255,0.25); -fx-border-width: 0 0 1 0;">
             <padding>
@@ -42,7 +41,6 @@
         </HBox>
     </top>
 
-    <!-- Left Sidebar -->
     <left>
         <VBox prefWidth="245.0" spacing="12.0" style="-fx-background-color: #163819; -fx-border-color: rgba(255,255,255,0.25); -fx-border-width: 0 1 0 0;">
             <padding>
@@ -55,7 +53,6 @@
         </VBox>
     </left>
 
-    <!-- Center Content -->
     <center>
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background: #265229; -fx-background-color: #265229;">
             <VBox spacing="20.0">

@@ -16,7 +16,6 @@
 
     <VBox fillWidth="true" minHeight="758.0" style="-fx-background-color: #1B431E;">
 
-        <!-- Top Navbar Khusus Host -->
         <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #163819;">
             <padding>
                 <Insets bottom="16.0" left="48.0" right="48.0" top="16.0" />
@@ -32,7 +31,6 @@
 
             <Region HBox.hgrow="ALWAYS" />
 
-            <!-- Center Pill Navigation -->
             <HBox alignment="CENTER" spacing="14.0" style="-fx-background-color: white; -fx-background-radius: 30;">
                 <padding>
                     <Insets bottom="6.0" left="20.0" right="20.0" top="6.0" />
@@ -43,7 +41,6 @@
 
             <Region HBox.hgrow="ALWAYS" />
 
-            <!-- Profile Button -->
             <Button onAction="#handleProfileClick" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: white; -fx-background-radius: 50; -fx-cursor: hand; -fx-padding: 0;">
                 <graphic>
                     <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
@@ -55,7 +52,6 @@
             </Button>
         </HBox>
 
-        <!-- Hero Header -->
         <StackPane alignment="CENTER_LEFT" minHeight="195.0" style="-fx-background-color: #265229;">
             <padding>
                 <Insets bottom="32.0" left="64.0" right="64.0" top="32.0" />
@@ -72,7 +68,6 @@
 
                 <Region HBox.hgrow="ALWAYS" />
 
-                <!-- Statistik Singkat -->
                 <VBox alignment="CENTER" style="-fx-background-color: rgba(255,255,255,0.12); -fx-background-radius: 14; -fx-padding: 16 26 16 26;">
                     <Label fx:id="totalPaidReservationsLabel" style="-fx-text-fill: #E8A838; -fx-font-size: 28px; -fx-font-weight: bold;" text="0" />
                     <Label style="-fx-text-fill: white; -fx-font-size: 12px;" text="Reservasi Terbayar" />
@@ -80,19 +75,16 @@
             </HBox>
         </StackPane>
 
-        <!-- Main Body -->
         <VBox spacing="22.0">
             <padding>
                 <Insets bottom="56.0" left="64.0" right="64.0" top="30.0" />
             </padding>
 
-            <!-- Ringkasan Kamar yang Sedang Direservasi -->
             <VBox spacing="10.0" style="-fx-background-color: rgba(255,255,255,0.1); -fx-background-radius: 14; -fx-padding: 16 22 16 22;">
                 <Label style="-fx-text-fill: #E8A838; -fx-font-size: 13px; -fx-font-weight: bold;" text="Ringkasan Kamar yang Sedang Direservasi:" />
                 <FlowPane fx:id="bookedRoomsSummaryPane" hgap="10.0" vgap="10.0" />
             </VBox>
 
-            <!-- Daftar Kartu Reservasi -->
             <VBox fx:id="reservationsContainer" spacing="20.0" />
         </VBox>
 

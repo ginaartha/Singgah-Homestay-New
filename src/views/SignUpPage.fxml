@@ -15,7 +15,6 @@
 
 <BorderPane prefHeight="760.0" prefWidth="1120.0" style="-fx-background-color: #265229;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.SignUpController">
     
-    <!-- Top Navbar -->
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #163819;">
             <padding>
@@ -30,13 +29,12 @@
         </HBox>
     </top>
 
-    <!-- Center White Card -->
     <center>
         <StackPane>
             <padding>
                 <Insets bottom="30.0" left="20.0" right="20.0" top="30.0" />
             </padding>
-            <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="440.0" prefWidth="440.0" spacing="10.0" style="-fx-background-color: white; -fx-background-radius: 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.28), 16, 0.1, 0, 5);">
+            <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="440.0" prefWidth="440.0" spacing="10.0" style="-fx-background-color: white; -fx-background-radius: 16;">
                 <padding>
                     <Insets bottom="32.0" left="40.0" right="40.0" top="32.0" />
                 </padding>
@@ -47,44 +45,37 @@
                     </VBox.margin>
                 </Label>
 
-                <!-- Username -->
                 <VBox spacing="4.0">
                     <Label style="-fx-text-fill: #245228; -fx-font-weight: bold; -fx-font-size: 12px;" text="Username" />
                     <TextField fx:id="usernameField" promptText="ginaartha" style="-fx-background-color: white; -fx-border-color: #8BA38D; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 12 9 12; -fx-font-size: 13px;" />
                 </VBox>
 
-                <!-- Nama Lengkap -->
                 <VBox spacing="4.0">
                     <Label style="-fx-text-fill: #245228; -fx-font-weight: bold; -fx-font-size: 12px;" text="Nama Lengkap" />
                     <TextField fx:id="fullNameField" promptText="Nama Sesuai KTP" style="-fx-background-color: white; -fx-border-color: #8BA38D; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 12 9 12; -fx-font-size: 13px;" />
                 </VBox>
 
-                <!-- Email -->
                 <VBox spacing="4.0">
                     <Label style="-fx-text-fill: #245228; -fx-font-weight: bold; -fx-font-size: 12px;" text="Email" />
                     <TextField fx:id="emailField" promptText="Nama@gmail.com" style="-fx-background-color: white; -fx-border-color: #8BA38D; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 12 9 12; -fx-font-size: 13px;" />
                 </VBox>
 
-                <!-- Password -->
                 <VBox spacing="4.0">
                     <Label style="-fx-text-fill: #245228; -fx-font-weight: bold; -fx-font-size: 12px;" text="Password" />
                     <PasswordField fx:id="passwordField" promptText="Minimal 8 karakter" style="-fx-background-color: white; -fx-border-color: #8BA38D; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 12 9 12; -fx-font-size: 13px;" />
                 </VBox>
 
-                <!-- Nomor HP -->
                 <VBox spacing="4.0">
                     <Label style="-fx-text-fill: #245228; -fx-font-weight: bold; -fx-font-size: 12px;" text="Nomor HP" />
                     <TextField fx:id="phoneField" promptText="6281336300389" style="-fx-background-color: white; -fx-border-color: #8BA38D; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 9 12 9 12; -fx-font-size: 13px;" />
                 </VBox>
 
-                <!-- Submit Button -->
                 <Button fx:id="submitButton" maxWidth="Infinity" onAction="#handleSignUpSubmit" style="-fx-background-color: #F2A007; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 8; -fx-padding: 10 0 10 0; -fx-cursor: hand;" text="Daftar">
                     <VBox.margin>
                         <Insets top="10.0" />
                     </VBox.margin>
                 </Button>
 
-                <!-- Footer Links -->
                 <VBox alignment="CENTER" spacing="2.0">
                     <VBox.margin>
                         <Insets top="4.0" />

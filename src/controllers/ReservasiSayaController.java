@@ -65,7 +65,7 @@ public class ReservasiSayaController {
 
     private VBox createReservationCard(UserSession.ReservationRecord rec) {
         VBox card = new VBox(16.0);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 14, 0.1, 0, 4);");
+        card.setStyle("-fx-background-color: white; -fx-background-radius: 16;");
         card.setPadding(new Insets(20.0, 28.0, 24.0, 28.0));
 
         HBox header = new HBox(10.0);

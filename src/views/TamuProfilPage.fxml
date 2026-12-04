@@ -14,7 +14,6 @@
 
 <BorderPane prefHeight="760.0" prefWidth="1120.0" style="-fx-background-color: #265229;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.TamuProfilController">
 
-    <!-- Top Navbar -->
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #163819;">
             <padding>
@@ -31,7 +30,6 @@
 
             <Region HBox.hgrow="ALWAYS" />
 
-            <!-- Profile Icon Button -->
             <Button prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: white; -fx-background-radius: 50; -fx-padding: 0;">
                 <graphic>
                     <ImageView fitHeight="22.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
@@ -44,24 +42,20 @@
         </HBox>
     </top>
 
-    <!-- Center Content -->
     <center>
         <VBox alignment="CENTER" spacing="22.0">
             <padding>
                 <Insets bottom="40.0" left="40.0" right="40.0" top="20.0" />
             </padding>
 
-            <!-- Title -->
             <Label style="-fx-text-fill: #F2A007; -fx-font-size: 36px; -fx-font-weight: bold; -fx-font-family: 'Georgia', serif;" text="Profil" />
 
-            <!-- White Profile Card -->
-            <VBox maxWidth="640.0" prefWidth="640.0" spacing="20.0" style="-fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 16, 0.1, 0, 5);">
+            <VBox maxWidth="640.0" prefWidth="640.0" spacing="20.0" style="-fx-background-color: white; -fx-background-radius: 14;">
                 <padding>
                     <Insets bottom="36.0" left="44.0" right="48.0" top="36.0" />
                 </padding>
 
                 <HBox alignment="TOP_LEFT" spacing="36.0">
-                    <!-- Left Avatar Circle -->
                     <StackPane maxHeight="104.0" maxWidth="104.0" minHeight="104.0" minWidth="104.0" style="-fx-background-color: white; -fx-border-color: #163819; -fx-border-width: 4; -fx-border-radius: 52; -fx-background-radius: 52;">
                         <VBox.margin>
                             <Insets top="8.0" />
@@ -73,7 +67,6 @@
                         </ImageView>
                     </StackPane>
 
-                    <!-- Right User Details -->
                     <VBox spacing="12.0" HBox.hgrow="ALWAYS">
                         <VBox spacing="4.0">
                             <Label style="-fx-text-fill: #245228; -fx-font-weight: bold; -fx-font-size: 12px;" text="Username" />
@@ -95,7 +88,6 @@
                             <TextField fx:id="phoneField" editable="false" style="-fx-background-color: white; -fx-border-color: #8BA38D; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 8 12 8 12; -fx-font-size: 13px; -fx-text-fill: #333333;" />
                         </VBox>
 
-                        <!-- Action Buttons -->
                         <HBox alignment="CENTER_RIGHT" spacing="10.0">
                             <VBox.margin>
                                 <Insets top="8.0" />

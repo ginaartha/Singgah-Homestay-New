@@ -28,7 +28,6 @@ public class SignInController {
             return;
         }
 
-        // Jika login sebagai Admin (admin / admin123), langsung masuk ke AdminDashboard
         if (UserSession.authenticateWithRole(identifier, password, "ADMIN")) {
             navigate("AdminDashboard");
             return;
