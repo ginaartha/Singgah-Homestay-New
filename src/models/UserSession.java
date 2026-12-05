@@ -25,6 +25,15 @@ public class UserSession {
             this.bankAccount = bankAccount != null ? bankAccount : "";
             this.bankHolderName = bankHolderName != null ? bankHolderName : fullName;
         }
+
+        public Pengguna toPengguna() {
+            if ("HOST".equalsIgnoreCase(role)) {
+                return new Host(idUser, username, fullName, email, phone, bankName, bankAccount);
+            } else if ("ADMIN".equalsIgnoreCase(role)) {
+                return new Admin(idUser, username, fullName, email, phone);
+            }
+            return new Tamu(idUser, username, fullName, email, phone);
+        }
     }
 
     public static class VillaData {
@@ -80,7 +89,9 @@ public class UserSession {
         }
     }
 
+    private static final Dao<VillaData, Integer> homestayDao = new HomestayDao();
     private static Account currentUser = null;
+    private static Pengguna currentPengguna = null;
     private static boolean loggedIn = false;
     private static String searchLocation, searchDate, searchGuests;
     private static int selectedVillaId, selectedVillaPrice;
@@ -94,15 +105,19 @@ public class UserSession {
     public static Image resolveVillaImage(String path, byte[] imageData) { return DatabaseHelper.resolveVillaImage(path, imageData); }
 
     public static boolean isHomestayAvailable(int idHomestay) { return DatabaseHelper.isHomestayAvailable(idHomestay); }
-    public static List<VillaData> getApprovedVillas() { return DatabaseHelper.getApprovedVillas(); }
+    public static List<VillaData> getApprovedVillas() { return homestayDao.findAll(); }
     public static List<VillaData> getApprovedVillasByCurrentHost() { return currentUser == null ? new ArrayList<>() : DatabaseHelper.getApprovedVillasByHost(currentUser.idUser); }
     public static int getPendingCountByCurrentHost() { return currentUser == null ? 0 : DatabaseHelper.getPendingCountByHost(currentUser.idUser); }
     public static List<VillaData> getPendingVillas() { return DatabaseHelper.getPendingVillas(); }
     public static void addVilla(String name, String regency, String address, int maxGuests, String facilities, int pricePerNight, String imageName, byte[] imageData) {
-        if (currentUser != null) DatabaseHelper.saveVilla(null, currentUser.idUser, name, regency, address, maxGuests, facilities, pricePerNight, imageName, imageData);
+        if (currentUser != null) {
+            VillaData v = new VillaData(0, currentUser.idUser, currentUser.fullName, name, regency + ", Bali", regency, address, maxGuests, facilities, pricePerNight, "", imageName, imageData, "PENDING");
+            homestayDao.save(v);
+        }
     }
     public static void updateVillaById(int idHomestay, String name, String regency, String address, int maxGuests, String facilities, int pricePerNight, String imageName, byte[] imageData) {
-        DatabaseHelper.saveVilla(idHomestay, 0, name, regency, address, maxGuests, facilities, pricePerNight, imageName, imageData);
+        VillaData v = new VillaData(idHomestay, 0, "", name, regency + ", Bali", regency, address, maxGuests, facilities, pricePerNight, "", imageName, imageData, "APPROVED");
+        homestayDao.update(v);
     }
     public static boolean verifyHomestay(int idHomestay, String newStatus) { return currentUser != null && DatabaseHelper.verifyHomestay(idHomestay, currentUser.idUser, newStatus); }
     public static HostBankInfo getBankInfoByHomestayId(int idHomestay) { return DatabaseHelper.getBankInfoByHomestayId(idHomestay); }
@@ -129,13 +144,25 @@ public class UserSession {
     public static boolean authenticateWithRole(String identifier, String inputPassword, String requiredRole) {
         if (identifier == null || inputPassword == null) return false;
         Account acc = DatabaseHelper.authenticate(identifier, inputPassword, requiredRole);
-        if (acc != null) { currentUser = acc; loggedIn = true; return true; }
+        if (acc != null) {
+            currentUser = acc;
+            currentPengguna = acc.toPengguna();
+            loggedIn = true;
+            return true;
+        }
         return false;
     }
     public static boolean updateCurrentUserProfile(String fullName, String email, String phone, String bankName, String bankAccount) {
-        return currentUser != null && DatabaseHelper.updateProfile(currentUser, fullName, email, phone, bankName, bankAccount);
+        if (currentUser == null) return false;
+        if (currentPengguna != null) {
+            currentPengguna.setNamaLengkap(fullName);
+            currentPengguna.setEmail(email);
+            currentPengguna.setNoTelepon(phone);
+        }
+        return DatabaseHelper.updateProfile(currentUser, fullName, email, phone, bankName, bankAccount);
     }
 
+    public static Pengguna getCurrentPengguna() { return currentPengguna; }
     public static boolean isLoggedIn() { return loggedIn && currentUser != null; }
     public static int getUserId() { return currentUser != null ? currentUser.idUser : 0; }
     public static String getUsername() { return currentUser != null ? currentUser.username : null; }
@@ -146,7 +173,7 @@ public class UserSession {
     public static String getHostBankName() { return (currentUser != null && currentUser.bankName != null) ? currentUser.bankName : ""; }
     public static String getHostBankAccount() { return (currentUser != null && currentUser.bankAccount != null) ? currentUser.bankAccount : ""; }
     public static boolean hasHostBankDetails() { return !getHostBankName().trim().isEmpty() && !getHostBankAccount().trim().isEmpty(); }
-    public static void logout() { currentUser = null; loggedIn = false; }
+    public static void logout() { currentUser = null; currentPengguna = null; loggedIn = false; }
 
     public static void setSearchFilter(String location, String date, String guests) { searchLocation = location; searchDate = date; searchGuests = guests; }
     public static String getSearchLocation() { return searchLocation; }

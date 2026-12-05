@@ -38,13 +38,10 @@ public class KelolaReservasiController {
     private void refreshReservationsView() {
         List<ReservationRecord> allList = UserSession.getReservationsForCurrentHost();
 
-        int paidCount = 0;
+        int paidCount = (int) allList.stream().filter(r -> r.isPaid).count();
         Map<String, Integer> activeBookedRooms = new LinkedHashMap<>();
 
         for (ReservationRecord r : allList) {
-            if (r.isPaid) {
-                paidCount++;
-            }
             if (!"Selesai".equalsIgnoreCase(r.status)) {
                 activeBookedRooms.put(r.villaName, activeBookedRooms.getOrDefault(r.villaName, 0) + 1);
             }
