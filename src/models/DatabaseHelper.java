@@ -4,13 +4,13 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.nio.file.Files;
 import java.sql.*;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import javafx.scene.image.Image;
 import models.UserSession.*;
-import java.sql.Date;
 
 public class DatabaseHelper {
 
@@ -97,6 +97,20 @@ public class DatabaseHelper {
             e.printStackTrace();
         }
         return false;
+    }
+
+    public static void validasiPemesanan(int idHomestay, LocalDate checkIn, LocalDate checkOut)
+            throws HomestayTidakTersediaException, TanggalReservasiTidakValidException {
+        if (checkIn == null || checkOut == null || !checkOut.isAfter(checkIn)) {
+            throw new TanggalReservasiTidakValidException(
+                "Tanggal check-out harus minimal 1 malam setelah tanggal check-in."
+            );
+        }
+        if (!isHomestayAvailable(idHomestay)) {
+            throw new HomestayTidakTersediaException(
+                "Maaf, homestay ini baru saja dipesan oleh tamu lain."
+            );
+        }
     }
 
     public static List<VillaData> getApprovedVillas() {

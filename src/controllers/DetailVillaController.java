@@ -13,6 +13,9 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import models.DatabaseHelper;
+import models.HomestayTidakTersediaException;
+import models.TanggalReservasiTidakValidException;
 import models.UserSession;
 
 public class DetailVillaController {
@@ -129,29 +132,29 @@ public class DetailVillaController {
             return;
         }
 
-        if (!UserSession.isHomestayAvailable(UserSession.getSelectedVillaId())) {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Kamar Tidak Tersedia");
-            alert.setHeaderText(null);
-            alert.setContentText("Maaf, homestay ini baru saja dipesan oleh tamu lain.");
-            alert.showAndWait();
-            try {
-                App.setRoot("LandingPage");
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            return;
-        }
-
         LocalDate inDate = checkInPicker.getValue();
         LocalDate outDate = checkOutPicker.getValue();
 
-        if (inDate == null || outDate == null || !outDate.isAfter(inDate)) {
+        try {
+            DatabaseHelper.validasiPemesanan(UserSession.getSelectedVillaId(), inDate, outDate);
+        } catch (TanggalReservasiTidakValidException e) {
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle("Tanggal Tidak Valid");
             alert.setHeaderText(null);
-            alert.setContentText("Tanggal check-out harus minimal 1 malam setelah tanggal check-in.");
+            alert.setContentText(e.getMessage());
             alert.showAndWait();
+            return;
+        } catch (HomestayTidakTersediaException e) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Kamar Tidak Tersedia");
+            alert.setHeaderText(null);
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+            try {
+                App.setRoot("LandingPage");
+            } catch (IOException ioEx) {
+                ioEx.printStackTrace();
+            }
             return;
         }
 
