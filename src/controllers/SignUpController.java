@@ -29,8 +29,8 @@ public class SignUpController {
             return;
         }
 
-        if (password.length() < 6) {
-            showAlert(Alert.AlertType.WARNING, "Password Terlalu Pendek", "Password minimal 6 karakter.");
+        if (password.length() < 8) {
+            showAlert(Alert.AlertType.WARNING, "Password Terlalu Pendek", "Password minimal 8 karakter.");
             return;
         }
 
