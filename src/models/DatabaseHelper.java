@@ -367,7 +367,7 @@ public class DatabaseHelper {
             }
         } catch (SQLException e) {
             e.printStackTrace();
-            return true;
+            throw new RuntimeException("Gagal terhubung ke database: " + e.getMessage());
         }
     }
 
