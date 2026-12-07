@@ -29,13 +29,13 @@ public class DatabaseConnection {
         try (Connection serverConn = DriverManager.getConnection(SERVER_URL, USER, PASSWORD);
              Statement stmt = serverConn.createStatement()) {
 
-            // Cek apakah database 'singgah' sudah ada di MySQL
+            
             ResultSet rs = stmt.executeQuery("SHOW DATABASES LIKE '" + DB_NAME + "'");
             if (rs.next()) {
-                return; // Database sudah ada, tidak perlu import ulang
+                return; 
             }
 
-            // Jika belum ada, buat database dan jalankan file singgah.sql otomatis
+            
             stmt.executeUpdate("CREATE DATABASE IF NOT EXISTS `" + DB_NAME + "`");
             stmt.executeUpdate("USE `" + DB_NAME + "`");
 
@@ -59,7 +59,7 @@ public class DatabaseConnection {
             String line;
             while ((line = br.readLine()) != null) {
                 String trimmed = line.trim();
-                // Abaikan komentar SQL (-- atau /* */) dan baris kosong
+                
                 if (trimmed.isEmpty() || trimmed.startsWith("--") || trimmed.startsWith("/*") || trimmed.startsWith("*")) {
                     continue;
                 }
